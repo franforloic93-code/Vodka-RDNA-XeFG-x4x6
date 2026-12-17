@@ -1,0 +1,14 @@
+*.exe
+*.dll
+*.pdb
+*.asi
+*.7z
+*.zip
+*.log
+*.ini
+launcher-config.json
+language.txt
+Sauvegardes/
+bin/
+obj/
+.vs/
