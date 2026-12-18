@@ -1,5 +1,10 @@
-﻿VODKA RDNA    /    OPTISCALER + XeFG ×4
-Version 1.1   •   17 décembre 2026   •   Utilitaire communautaire indépendant
+﻿VODKA RDNA    /    OPTISCALER + XeFG ×4 / ×6
+Installateur 1.1.0   •   Guide du 18 décembre 2026   •   Projet communautaire
+
+Téléchargez Vodka-RDNA-x4.exe ou utilisez l’exécutable de l’archive de diffusion.
+https://github.com/franforloic93-code/Vodka-RDNA-XeFG-x4x6/releases
+SHA-256 de Vodka-RDNA-x4.exe
+e818f79ae9d0c5a28755ca186f28cef64ff9b53d9acc88f002b272a8704fb4ef
 
 LANGUE DE L’INSTALLATEUR
 
@@ -11,8 +16,8 @@ sinon en anglais. Le choix ne change pas la langue du jeu ni celle de Vodka.
 
 DÉMARRAGE RAPIDE
 
-1. Extrayez tout le ZIP dans un dossier séparé du jeu. Gardez ce dossier
-   pour pouvoir vérifier le profil ou revenir en arrière.
+1. Enregistrez l’EXE hors du dossier du jeu. Si vous avez le ZIP de diffusion,
+   extrayez-le d’abord. Gardez l’outil pour vérifier ou restaurer le profil.
 2. Ouvrez Vodka RDNA une première fois et configurez vos dossiers. Installez
    le composant AMD FidelityFX (FSR) dans le lanceur s’il manque.
    Fermez complètement le jeu et le lanceur, y compris dans la zone de notification.
@@ -25,6 +30,18 @@ DÉMARRAGE RAPIDE
    partie. Une configuration correcte seule ne prouve pas l’activation du ×4.
    Le contrôle utilise aussi le journal de Vodka. Il ne mesure pas les FPS.
 
+PASSER DU ×4 AU ×6
+
+Le créateur a testé le ×6 dans le menu OptiScaler. Un seul installateur suffit.
+Gardez FSR FG ×2 dans Vodka. En jeu, appuyez sur Inser, vérifiez que la sortie
+est XeFG et choisissez 6× si le menu le propose. Redémarrez si l’outil vous
+le demande, puis contrôlez le réglage. Choisissez 4× pour revenir au profil initial.
+
+« Vérifier » attend le profil ×4 fixe. Après un changement manuel, l’outil
+peut signaler un profil différent ou un ×4 non confirmé. Contrôlez le ×6 dans
+le menu OptiScaler. Si le ×6 est absent ou instable, gardez le ×4 ou restaurez
+le profil précédent.
+
 RACCOURCIS PAR DÉFAUT
 
 Inser        Ouvrir ou fermer le menu OptiScaler
@@ -36,12 +53,11 @@ Page ↓       Changer les statistiques affichées
 • Profil expérimental pour Vodka RDNA, DirectX 12 et Radeon sous Windows x64.
   Il faut .NET Framework 4.8, un dossier accessible en écriture et une connexion
   à GitHub pour télécharger environ 78 Mo, sauf avec les deux archives locales.
-  Aucun compte ChatGPT ni commande PowerShell à saisir.
 • Aucune version du jeu ou du lanceur n’est incluse. Ce profil concerne
   uniquement Vodka RDNA. Les versions NVIDIA et Americas sont exclues.
 • L’utilitaire n’est pas signé. Windows peut afficher un avertissement.
   Gardez les protections de Windows actives. En cas de doute, vérifiez le
-  code fourni dans Sources ou faites-le vérifier avant d’exécuter le programme.
+  code publié sur GitHub ou faites-le vérifier avant d’exécuter le programme.
 • Ces deux modules tiers seront chargés par le jeu lors de son prochain
   lancement. Réservez ce profil au jeu solo hors ligne, hors anti-triche.
   Des plantages, une latence supplémentaire ou des traînées sont possibles.
@@ -117,8 +133,9 @@ SHA-256   004A22747FD00AA0EA906B5D9A6F2F7EF35578631B7F3849DA73CBA811CD1222
 DOCUMENTATION
 
 https://github.com/dashdogy/MFG-Unlocker/blob/main/docs/optiscaler.md
+https://github.com/dashdogy/MFG-Unlocker/blob/main/docs/xemfg.md
 https://github.com/optiscaler/OptiScaler/wiki/Manual-Installation
 https://github.com/VGLALALA/vodka-rdna/releases/tag/v1.4.1-pre.3
 
-Le dossier Sources contient le code C# et la commande de compilation facultative.
+Le dépôt fournit le code C# et compiler.cmd pour la compilation locale.
 Seul Vodka-RDNA-x4.exe est nécessaire pour utiliser le programme.

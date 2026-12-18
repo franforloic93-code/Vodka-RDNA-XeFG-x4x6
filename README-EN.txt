@@ -1,5 +1,10 @@
-﻿VODKA RDNA    /    OPTISCALER + XeFG ×4
-Version 1.1   •   17 December 2026   •   Independent community tool
+﻿VODKA RDNA    /    OPTISCALER + XeFG ×4 / ×6
+Installer 1.1.0   •   Guide updated 18 December 2026   •   Community project
+
+Download Vodka-RDNA-x4.exe or use the executable from the release package.
+https://github.com/franforloic93-code/Vodka-RDNA-XeFG-x4x6/releases
+SHA-256 of Vodka-RDNA-x4.exe
+e818f79ae9d0c5a28755ca186f28cef64ff9b53d9acc88f002b272a8704fb4ef
 
 SETUP LANGUAGE
 
@@ -11,8 +16,8 @@ and English elsewhere. The launcher and game keep their own language settings.
 
 QUICK START
 
-1. Extract the entire ZIP into a folder outside the game. Keep this folder
-   so you can verify the profile or restore your previous settings later.
+1. Save the EXE outside the game folder. If you have the release ZIP, extract
+   it there first. Keep the tool for later verification or restoration.
 2. Open Vodka RDNA and configure the game and data folders. If needed, install
    AMD FidelityFX (FSR) in the launcher. Close the game and launcher completely,
    including the launcher’s system tray icon.
@@ -23,6 +28,17 @@ QUICK START
    look for XeFG 4x in the OptiScaler menu.
 5. After playing, click Verify in this tool. It checks the files and the latest
    session in the Vodka log for evidence that ×4 ran. It does not measure FPS.
+
+SWITCH FROM ×4 TO ×6
+
+The creator tested ×6 in the OptiScaler menu. Use the same installer for both.
+Leave Vodka at FSR FG ×2. Press Insert in game, confirm that XeFG is selected
+as the output and choose 6× if available. Follow any restart prompt and
+check the multiplier in the menu again. Choose 4× there to switch back.
+
+Verify expects a fixed ×4 profile. After a manual switch to ×6, it may report
+a different profile or an unconfirmed ×4. Use the OptiScaler menu to check
+×6. If 6× is missing or unstable, keep 4× or restore your previous profile.
 
 DEFAULT SHORTCUTS
 
@@ -35,11 +51,11 @@ BEFORE YOU INSTALL
 • This experimental profile targets Vodka RDNA, DirectX 12 and Radeon GPUs on
   64-bit Windows. It needs .NET Framework 4.8, a writable installation folder
   and internet access to download about 78 MB from GitHub unless you provide
-  the two original archives locally. No ChatGPT or PowerShell commands needed.
+  the two original archives locally.
 • The game and launcher are not included. Only Vodka RDNA is supported.
   This tool excludes the NVIDIA and Americas versions.
 • This tool is unsigned. Windows may display a warning. Keep Windows security
-  features enabled. If unsure, review the code in Sources or ask someone you
+  features enabled. If unsure, review the source on GitHub or ask someone you
   trust to check it before running the program.
 • The game will load two third-party modules on the next launch. Use this
   profile only in offline single-player games without anti-cheat. Crashes,
@@ -114,8 +130,9 @@ SHA-256   004A22747FD00AA0EA906B5D9A6F2F7EF35578631B7F3849DA73CBA811CD1222
 DOCUMENTATION
 
 https://github.com/dashdogy/MFG-Unlocker/blob/main/docs/optiscaler.md
+https://github.com/dashdogy/MFG-Unlocker/blob/main/docs/xemfg.md
 https://github.com/optiscaler/OptiScaler/wiki/Manual-Installation
 https://github.com/VGLALALA/vodka-rdna/releases/tag/v1.4.1-pre.3
 
-The Sources folder contains the C# source and an optional build command.
+The repository includes C# source and compiler.cmd for a local build.
 Only Vodka-RDNA-x4.exe is required to run the tool.
