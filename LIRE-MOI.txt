@@ -1,6 +1,28 @@
 ﻿VODKA RDNA    /    OPTISCALER + XeFG ×4 / ×6
 Installateur 1.2.0-beta.1   •   Guide du 18 décembre 2026   •   Projet communautaire
 
+RACCOURCIS EN JEU
+
+Ins / Inser / Insert    Ouvrir ou fermer le menu OptiScaler (×4 ou ×6).
+Page Up / Page ↑        Afficher ou masquer le compteur de FPS.
+
+Le shader AMD 39f0 vise à stabiliser le profil Series X en réduisant les
+ralentissements liés à ce shader. Il ne modifie pas le multiplicateur XeFG
+et ne prévient pas les dépassements du budget vidéo. La version stable 1.1.1
+ne contient pas cette option.
+
+SERIES X · MÉMOIRE VIDÉO ET COMPTEUR DE FPS
+
+Series X en 1080p natif — Plus de 12 Go de VRAM recommandés. Avec 12 Go,
+privilégiez FSR Ultra Qualité. Sur la RX 7700 XT 12 Go, des ralentissements
+ont coïncidé avec des dépassements du budget vidéo. Cette recommandation
+repose sur ces essais. Les besoins varient selon la configuration.
+
+Le mode natif concerne la résolution. Les journaux VODKA indiquent la
+cadence du moteur avant XeFG. Pour connaître les FPS affichés, utilisez un
+compteur qui prend en charge les images générées. Multiplier les relevés par
+4 ou 6 ne suffit pas.
+
 OPTION SHADER AMD · BÊTA
 
 Extrayez le ZIP complet et gardez Shader39.exe à côté de Vodka-RDNA-x4.exe.
@@ -21,9 +43,9 @@ Le bouton « Ajouter le shader » fonctionne séparément du profil ×4 ou ×6.
    Une copie est conservée dans Sauvegardes, sous shader39. « Restaurer »
    reste réservé au profil. Retirez le shader avant une mise à jour de RDNA.
 
-Ce shader optimise CS_ScreenProbes_ActivateRays. Sur RX 7700 XT, la chute
-vers 7 FPS a persisté au passage en natif lorsque le budget mémoire vidéo
-a été dépassé. Aucun gain de FPS ni correctif général des crashs n’est garanti.
+Ce shader optimise CS_ScreenProbes_ActivateRays. Son chargement a été
+vérifié sur RX 7700 XT. Il ne garantit ni gain de performances ni correction
+des plantages ou des dépassements du budget vidéo.
 
 LANGUE DE L’INSTALLATEUR
 

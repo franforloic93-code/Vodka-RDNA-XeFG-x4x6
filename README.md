@@ -1,12 +1,32 @@
 # Vodka RDNA · XeFG ×4 / ×6
 
+| En jeu · In game | Français | English |
+| --- | --- | --- |
+| **Ins / Inser / Insert** | Ouvrir ou fermer le menu OptiScaler. Choisir XeFG ×4 ou ×6 si disponible. | Open or close the OptiScaler menu. Select XeFG ×4 or ×6 if available. |
+| **Page Up / Page ↑** | Afficher ou masquer le compteur de FPS. | Show or hide the FPS counter. |
+
+**[1.2.0-beta.1 · Shader AMD / AMD shader](https://github.com/franforloic93-code/Vodka-RDNA-XeFG-x4x6/releases/tag/v1.2.0-beta.1)** · Option absente de la version stable 1.1.1. / Not included in stable 1.1.1.
+
+**FR** — Le **shader AMD 39f0** vise à stabiliser le profil **Series X** en réduisant les ralentissements liés à ce shader. Il ne change pas le multiplicateur XeFG et ne prévient pas les dépassements du budget de VRAM.
+
+**EN** — The **AMD 39f0 shader** aims to stabilize the **Series X** profile by reducing slowdowns linked to this shader. It leaves the XeFG multiplier unchanged and cannot prevent VRAM budget overruns.
+
+> [!IMPORTANT]
+> **Series X en 1080p natif — Plus de 12 Go de VRAM recommandés.** Avec 12 Go, privilégiez **FSR Ultra Qualité**. Sur RX 7700 XT 12 Go, des ralentissements ont coïncidé avec des dépassements du budget vidéo. Les besoins varient selon la configuration.
+>
+> **Series X at native 1080p — More than 12 GB of VRAM recommended.** With 12 GB, use **FSR Ultra Quality**. On a 12 GB RX 7700 XT, slowdowns coincided with the game exceeding its video memory budget. Memory needs vary by system.
+
+**FPS** · VODKA indique la cadence du moteur avant XeFG. Pour mesurer les FPS affichés, utilisez un compteur qui inclut les images générées. Multiplier les relevés par 4 ou 6 ne suffit pas.
+
+**FPS** · VODKA logs the engine frame rate before XeFG. Use a counter that includes generated frames to measure displayed FPS. Multiplying the logged rate by 4 or 6 is unreliable.
+
 ## 1.2.0-beta.1 · AMD shader 39f0 / Shader AMD 39f0
 
 **[ZIP FR-EN · Windows x64](https://github.com/franforloic93-code/Vodka-RDNA-XeFG-x4x6/releases/download/v1.2.0-beta.1/Vodka-RDNA-XeFG-x4x6-v1.2.0-beta.1-FR-EN.zip)** · [Notes, SHA-256 et sources / Notes, SHA-256 and source](https://github.com/franforloic93-code/Vodka-RDNA-XeFG-x4x6/releases/tag/v1.2.0-beta.1)
 
-**FR** — Sur Radeon avec VODKA RDNA 1.4.2-pre.3 x64 standard, jouez une partie puis fermez le jeu et le lanceur. Extrayez le ZIP complet. Lancez **Vodka-RDNA-x4.exe** et cliquez sur **Ajouter le shader**. Le générateur local a besoin de votre cache. **Retirer** conserve une sauvegarde. Ces actions ne changent ni votre profil ×4/×6 ni vos réglages. Le passage en natif avec un dépassement du budget vidéo a encore provoqué une chute à environ 7 FPS sur RX 7700 XT. [Guide](LIRE-MOI.txt)
+**FR** — Sur Radeon avec VODKA RDNA 1.4.2-pre.3 x64 standard, jouez une partie puis fermez le jeu et le lanceur. Extrayez le ZIP complet. Lancez **Vodka-RDNA-x4.exe** et cliquez sur **Ajouter le shader**. Le générateur local a besoin de votre cache. **Retirer** conserve une sauvegarde. Ces actions ne changent ni votre profil ×4/×6 ni vos réglages. [Guide](LIRE-MOI.txt)
 
-**EN** — On Radeon with the standard VODKA RDNA 1.4.2-pre.3 x64 build, play a session, then close the game and launcher. Extract the full ZIP. Run **Vodka-RDNA-x4.exe** and click **Add shader** to build from your local cache. **Remove** keeps a backup. Both actions preserve ×4/×6 and graphics settings. Switching to native with VRAM over budget still caused a drop to about 7 FPS on the RX 7700 XT. [Guide](README-EN.txt)
+**EN** — On Radeon with the standard VODKA RDNA 1.4.2-pre.3 x64 build, play a session, then close the game and launcher. Extract the full ZIP. Run **Vodka-RDNA-x4.exe** and click **Add shader** to build from your local cache. **Remove** keeps a backup. Both actions preserve ×4/×6 and graphics settings. [Guide](README-EN.txt)
 
 [Source and credits / Code et crédits](shader/NOTICE.md) · [PR #3586](https://github.com/skuza-oss/vodka/pull/3586)
 

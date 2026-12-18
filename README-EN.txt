@@ -1,6 +1,27 @@
 ﻿VODKA RDNA    /    OPTISCALER + XeFG ×4 / ×6
 Installer 1.2.0-beta.1   •   Guide updated 18 December 2026   •   Community project
 
+IN-GAME SHORTCUTS
+
+Ins / Insert            Open or close the OptiScaler menu (×4 or ×6).
+Page Up / Page ↑        Show or hide the FPS counter.
+
+The AMD 39f0 shader aims to stabilize the Series X profile by reducing
+slowdowns linked to this shader. It leaves the XeFG multiplier unchanged and
+cannot prevent VRAM budget overruns. This option is absent from stable
+1.1.1.
+
+SERIES X · VIDEO MEMORY AND FPS COUNTER
+
+Series X at native 1080p — More than 12 GB of VRAM recommended. With 12 GB,
+use FSR Ultra Quality. On the 12 GB RX 7700 XT, slowdowns coincided with the
+game exceeding its video memory budget. This recommendation is based on
+those tests. Memory needs vary by system.
+
+Native refers to rendering resolution. VODKA logs report the engine frame
+rate before XeFG. To measure displayed FPS, use a counter that includes
+generated frames. Multiplying the logged rate by 4 or 6 is unreliable.
+
 OPTIONAL AMD SHADER · BETA
 
 Extract the entire ZIP. Keep Shader39.exe next to Vodka-RDNA-x4.exe.
@@ -21,9 +42,9 @@ The Add shader button works independently of the ×4 or ×6 profile.
    in Sauvegardes under shader39. Restore applies only to the profile.
    Remove the shader before updating RDNA.
 
-This targets CS_ScreenProbes_ActivateRays. The RX 7700 XT test still fell
-to about 7 FPS when switching to native resolution and exceeding the VRAM
-budget. No guaranteed FPS improvement or general crash fix.
+This shader optimizes CS_ScreenProbes_ActivateRays. It loaded successfully
+on the RX 7700 XT. It does not guarantee a performance gain or prevent
+crashes or VRAM budget overruns.
 
 SETUP LANGUAGE
 
