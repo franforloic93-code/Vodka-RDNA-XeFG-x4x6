@@ -1,10 +1,29 @@
 ﻿VODKA RDNA    /    OPTISCALER + XeFG ×4 / ×6
-Installateur 1.1.0   •   Guide du 18 décembre 2026   •   Projet communautaire
+Installateur 1.2.0-beta.1   •   Guide du 18 décembre 2026   •   Projet communautaire
 
-Téléchargez Vodka-RDNA-x4.exe ou utilisez l’exécutable de l’archive de diffusion.
-https://github.com/franforloic93-code/Vodka-RDNA-XeFG-x4x6/releases
-SHA-256 de Vodka-RDNA-x4.exe
-e818f79ae9d0c5a28755ca186f28cef64ff9b53d9acc88f002b272a8704fb4ef
+OPTION SHADER AMD · BÊTA
+
+Extrayez le ZIP complet et gardez Shader39.exe à côté de Vodka-RDNA-x4.exe.
+Les deux empreintes figurent dans SHA256.txt. Lancez Vodka-RDNA-x4.exe.
+Le bouton « Ajouter le shader » fonctionne séparément du profil ×4 ou ×6.
+
+1. Utilisez la version standard x64 de VODKA RDNA 1.4.2-pre.3 sur AMD Radeon.
+   Faites une partie pour remplir le cache. Quittez le jeu et le lanceur.
+2. Cliquez sur « Ajouter le shader » et vérifiez le dossier de destination.
+   Le programme lit le cache local pipelines\created-shaders.bin et produit
+   39f0e9aeb156a61c.compute.dxil. Si le shader manque, rejouez puis réessayez.
+   Le dossier shader-replace configuré est prioritaire. Un fichier différent
+   est protégé. Les réglages graphiques et le multiplicateur restent inchangés.
+3. Relancez le jeu. Le journal du lanceur doit indiquer « shader replaced »
+   avec le hash 39f0e9aeb156a61c. « Présent » confirme le fichier sur disque.
+   Le nettoyage des shaders externes dans le lanceur peut le supprimer.
+4. Pour annuler, quittez le jeu et le lanceur puis choisissez « Retirer ».
+   Une copie est conservée dans Sauvegardes, sous shader39. « Restaurer »
+   reste réservé au profil. Retirez le shader avant une mise à jour de RDNA.
+
+Ce shader optimise CS_ScreenProbes_ActivateRays. Sur RX 7700 XT, la chute
+vers 7 FPS a persisté au passage en natif lorsque le budget mémoire vidéo
+a été dépassé. Aucun gain de FPS ni correctif général des crashs n’est garanti.
 
 LANGUE DE L’INSTALLATEUR
 
@@ -135,7 +154,6 @@ DOCUMENTATION
 https://github.com/dashdogy/MFG-Unlocker/blob/main/docs/optiscaler.md
 https://github.com/dashdogy/MFG-Unlocker/blob/main/docs/xemfg.md
 https://github.com/optiscaler/OptiScaler/wiki/Manual-Installation
-https://github.com/VGLALALA/vodka-rdna/releases/tag/v1.4.1-pre.3
+https://github.com/VGLALALA/vodka-rdna/releases/tag/v1.4.2-pre.3
 
-Le dépôt fournit le code C# et compiler.cmd pour la compilation locale.
-Seul Vodka-RDNA-x4.exe est nécessaire pour utiliser le programme.
+Compilation Windows dans README.md.

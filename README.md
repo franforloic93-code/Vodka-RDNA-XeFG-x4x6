@@ -1,5 +1,18 @@
 # Vodka RDNA · XeFG ×4 / ×6
 
+## 1.2.0-beta.1 · AMD shader 39f0 / Shader AMD 39f0
+
+**[ZIP FR-EN · Windows x64](https://github.com/franforloic93-code/Vodka-RDNA-XeFG-x4x6/releases/download/v1.2.0-beta.1/Vodka-RDNA-XeFG-x4x6-v1.2.0-beta.1-FR-EN.zip)** · [Notes, SHA-256 et sources / Notes, SHA-256 and source](https://github.com/franforloic93-code/Vodka-RDNA-XeFG-x4x6/releases/tag/v1.2.0-beta.1)
+
+**FR** — Sur Radeon avec VODKA RDNA 1.4.2-pre.3 x64 standard, jouez une partie puis fermez le jeu et le lanceur. Extrayez le ZIP complet. Lancez **Vodka-RDNA-x4.exe** et cliquez sur **Ajouter le shader**. Le générateur local a besoin de votre cache. **Retirer** conserve une sauvegarde. Ces actions ne changent ni votre profil ×4/×6 ni vos réglages. Le passage en natif avec un dépassement du budget vidéo a encore provoqué une chute à environ 7 FPS sur RX 7700 XT. [Guide](LIRE-MOI.txt)
+
+**EN** — On Radeon with the standard VODKA RDNA 1.4.2-pre.3 x64 build, play a session, then close the game and launcher. Extract the full ZIP. Run **Vodka-RDNA-x4.exe** and click **Add shader** to build from your local cache. **Remove** keeps a backup. Both actions preserve ×4/×6 and graphics settings. Switching to native with VRAM over budget still caused a drop to about 7 FPS on the RX 7700 XT. [Guide](README-EN.txt)
+
+[Source and credits / Code et crédits](shader/NOTICE.md) · [PR #3586](https://github.com/skuza-oss/vodka/pull/3586)
+
+## 1.1.1 · Stable · Profil ×4 / ×6
+
+
 **[Download ZIP · Télécharger le ZIP · v1.1.1](https://github.com/franforloic93-code/Vodka-RDNA-XeFG-x4x6/releases/download/v1.1.1/Vodka-RDNA-XeFG-x4x6-v1.1.1-FR-EN.zip)** · [EXE](https://github.com/franforloic93-code/Vodka-RDNA-XeFG-x4x6/releases/download/v1.1.1/Vodka-RDNA-x4.exe) · [Release notes](https://github.com/franforloic93-code/Vodka-RDNA-XeFG-x4x6/releases/tag/v1.1.1)
 
 [English guide](README-EN.txt) · [Guide français](LIRE-MOI.txt) · [Changelog](CHANGELOG.md)
@@ -64,6 +77,15 @@ L’outil télécharge les archives suivantes et vérifie leurs empreintes SHA-2
 
 ## Build · Compilation
 
-Run [compiler.cmd](compiler.cmd) on Windows with the x64 .NET Framework compiler installed. / Exécute [compiler.cmd](compiler.cmd) sous Windows avec le compilateur .NET Framework x64.
+Windows x64, Python 3.10+, Git, Rust MSVC via rustup, Visual Studio C++ Build Tools, .NET Framework 4.8. Start with a clean checkout. / Partir d’une copie propre du dépôt.
 
-To reproduce the release ZIP, run `python3 tools/package.py <path-to-original-exe>` with the original 1.1.0 executable. / Pour recréer le ZIP, utilise cette commande avec le chemin de l’exécutable 1.1.0 d’origine.
+```bat
+python tools\build_shader.py
+compiler.cmd
+tests\check.cmd
+python tools\package.py
+```
+
+The optional argument to tests\check.cmd is the local path to created-shaders.bin for a complete offline round trip in a temporary directory. Never commit your cache, DXIL or logs.
+
+Pour tester le cycle complet dans un répertoire temporaire, passez le chemin local de created-shaders.bin à tests\check.cmd. Ne publiez ni cache, ni DXIL, ni journaux.

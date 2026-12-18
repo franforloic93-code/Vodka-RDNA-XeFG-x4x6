@@ -12,3 +12,7 @@ Sauvegardes/
 bin/
 obj/
 .vs/
+
+/Shader39.sha256
+/build/
+/dist/

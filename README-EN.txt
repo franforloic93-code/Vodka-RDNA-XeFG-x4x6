@@ -1,10 +1,29 @@
 ﻿VODKA RDNA    /    OPTISCALER + XeFG ×4 / ×6
-Installer 1.1.0   •   Guide updated 18 December 2026   •   Community project
+Installer 1.2.0-beta.1   •   Guide updated 18 December 2026   •   Community project
 
-Download Vodka-RDNA-x4.exe or use the executable from the release package.
-https://github.com/franforloic93-code/Vodka-RDNA-XeFG-x4x6/releases
-SHA-256 of Vodka-RDNA-x4.exe
-e818f79ae9d0c5a28755ca186f28cef64ff9b53d9acc88f002b272a8704fb4ef
+OPTIONAL AMD SHADER · BETA
+
+Extract the entire ZIP. Keep Shader39.exe next to Vodka-RDNA-x4.exe.
+SHA256.txt lists both hashes. Run Vodka-RDNA-x4.exe.
+The Add shader button works independently of the ×4 or ×6 profile.
+
+1. Use the standard x64 build of VODKA RDNA 1.4.2-pre.3 on AMD Radeon.
+   Play a session to populate the cache. Exit the game and launcher.
+2. Click Add shader and check the destination. The tool reads your local
+   pipelines\created-shaders.bin and builds 39f0e9aeb156a61c.compute.dxil.
+   If the shader is missing, play again and retry. A configured shader-replace
+   folder takes priority. A different file is protected. Graphics settings
+   and the frame generation multiplier stay unchanged.
+3. Restart the game. Check for “shader replaced” with hash 39f0e9aeb156a61c
+   in the launcher log. “Present” verifies the file on disk. The launcher's
+   foreign shader cleanup can remove the file.
+4. To undo, exit the game and launcher and select Remove. A backup is kept
+   in Sauvegardes under shader39. Restore applies only to the profile.
+   Remove the shader before updating RDNA.
+
+This targets CS_ScreenProbes_ActivateRays. The RX 7700 XT test still fell
+to about 7 FPS when switching to native resolution and exceeding the VRAM
+budget. No guaranteed FPS improvement or general crash fix.
 
 SETUP LANGUAGE
 
@@ -132,7 +151,6 @@ DOCUMENTATION
 https://github.com/dashdogy/MFG-Unlocker/blob/main/docs/optiscaler.md
 https://github.com/dashdogy/MFG-Unlocker/blob/main/docs/xemfg.md
 https://github.com/optiscaler/OptiScaler/wiki/Manual-Installation
-https://github.com/VGLALALA/vodka-rdna/releases/tag/v1.4.1-pre.3
+https://github.com/VGLALALA/vodka-rdna/releases/tag/v1.4.2-pre.3
 
-The repository includes C# source and compiler.cmd for a local build.
-Only Vodka-RDNA-x4.exe is required to run the tool.
+See README.md for Windows build instructions.

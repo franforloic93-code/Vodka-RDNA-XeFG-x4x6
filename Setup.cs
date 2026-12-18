@@ -19,9 +19,9 @@ using System.Reflection;
 using Map = System.Collections.Generic.Dictionary<string,object>;
 using Pairs = System.Collections.Generic.Dictionary<string,string>;
 
-[assembly: AssemblyTitle("Vodka RDNA | Profil XeFG x4")]
+[assembly: AssemblyTitle("Vodka RDNA | Profil XeFG x4/x6")]
 [assembly: AssemblyDescription("Installation et restauration du profil OptiScaler pour Vodka RDNA")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
 
 namespace ProfilRadeon {
 internal sealed class Package {
@@ -302,7 +302,7 @@ internal sealed class Target {
         return Path.Combine(Dir,key);
     }
     public static void CheckClosed() {
-        foreach(string name in new[]{"vodka","vodka-launcher"}) {
+        foreach(string name in new[]{"vodka","vodka-znver5","vodka-launcher"}) {
             var active=Process.GetProcessesByName(name);
             foreach(Process p in active)p.Dispose();
             if(active.Length!=0)throw new IOException("Fermez le jeu et le lanceur Vodka, puis réessayez. Aucune application ne sera fermée automatiquement.");

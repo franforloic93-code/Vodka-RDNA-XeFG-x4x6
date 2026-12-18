@@ -50,7 +50,8 @@ internal sealed class Fenetre : Form {
     }
     string config;
     readonly Label folder,info,state,gpu;
-    readonly Button install,check,restore,select;
+    readonly Button install,check,restore,select,addShader,removeShader;
+    readonly Label shaderStatus;
     readonly CheckBox pause;
     readonly Panel activity;
     readonly ToolTip hint=new ToolTip();
@@ -76,13 +77,13 @@ internal sealed class Fenetre : Form {
     public Fenetre(string cfg,string backupRoot,Language uiLanguage) {
         config=cfg;store=backupRoot;language=uiLanguage;
         Font=new Font("Segoe UI",10);BackColor=bg;ForeColor=ink;AutoScaleMode=AutoScaleMode.None;
-        Caption(this,"Vodka RDNA   •   Installation du profil XeFG ×4"); ClientSize=new Size(650,586);
+        Caption(this,"Vodka RDNA   •   XeFG ×4 / ×6   •   1.2.0 bêta"); ClientSize=new Size(650,674);
         StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;
         MaximizeBox=false;DoubleBuffered=true;
         try{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);}catch{ShowIcon=false;}
         Box(this,0,0,650,4,mint);
         Line(this,"VODKA  RDNA     /     AMD  RADEON     /     DX12",26,19,370,20,9,mint,true);
-        Line(this,"OptiScaler   ×4",24,39,360,48,23,ink,true);
+        Line(this,"XeFG   ×4 / ×6",24,39,360,48,23,ink,true);
         french=ActionButton(this,"Français",422,20,100,34);
         english=ActionButton(this,"English",524,20,100,34);
         french.Name="fr";english.Name="en";
@@ -120,7 +121,16 @@ internal sealed class Fenetre : Form {
         install.Click+=(s,e)=>Run(0);
         check.Click+=(s,e)=>Run(1);
         restore.Click+=(s,e)=>Run(2);
-        var report=Box(this,26,463,598,104,card);
+        var fix=Box(this,26,460,598,76,card);
+        Line(fix,"SHADER AMD   ·   39F0   ·   BÊTA",15,10,285,23,9,mint,true);
+        shaderStatus=Line(fix,"",15,36,285,25,10,ink);
+        addShader=ActionButton(fix,"Ajouter le shader",300,16,165,44);
+        removeShader=ActionButton(fix,"Retirer",475,16,108,44);
+        addShader.Click+=(s,e)=>Run(3);
+        removeShader.Click+=(s,e)=>Run(4);
+        Help(addShader,"Générer le shader depuis le cache local sans modifier le profil ×4 ou ×6.");
+        Help(removeShader,"Sauvegarder et retirer uniquement le shader corrigé.");
+        var report=Box(this,26,551,598,104,card);
         activity=Box(report,0,0,4,104,mint);
         state=Line(report,"",16,7,566,22,9,mint,true);
         info=Line(report,"",15,28,568,70,10,ink);
@@ -150,6 +160,17 @@ internal sealed class Fenetre : Form {
     }
     void Buttons(bool running) {
         busy=running;UseWaitCursor=busy;
+        addShader.Enabled=removeShader.Enabled=false;
+        if(!busy) {
+            string status="Vérifiez le dossier RDNA";
+            if(selected!=null)try {
+                var shader=new ShaderFix(selected);
+                status=shader.State();
+                addShader.Enabled=status=="Non installé";
+                removeShader.Enabled=status=="Présent · SHA-256 vérifié";
+            } catch(IOException){} catch(UnauthorizedAccessException){}
+            Caption(shaderStatus,status);
+        }
         french.Enabled=english.Enabled=select.Enabled=pause.Enabled=!busy;
         install.Enabled=check.Enabled=!busy && selected!=null;
         restore.Enabled=!busy&&selected!=null && new Engine(selected,null).Last()!=null;
@@ -218,6 +239,18 @@ internal sealed class Fenetre : Form {
                   (pause.Checked?T(" La pause automatique à grande vitesse sera désactivée."):"")+
                   T("\n\nUne copie de secours sera créée avant les changements. L’outil ne lancera pas le jeu.");
                 if(!Confirm("Confirmer l’installation",text,false))return;
+            }
+            if(action==3 || action==4) {
+                var fix=new ShaderFix(current);
+                string body=action==3?
+                    T("Générer le shader AMD dans ce dossier à partir du cache local ?\n\nCe test cible un seul calcul. Il ne corrige pas la saturation de la mémoire vidéo en natif. Aucun réglage XeFG ne sera modifié."):
+                    T("Sauvegarder et retirer ce shader ? Seul le fichier à l’empreinte vérifiée sera retiré, même si vous l’avez installé manuellement.");
+                if(!Confirm("Shader AMD · 39f0",body+"\n\n"+fix.FileName,true))return;
+                Buttons(true);
+                Status("EN COURS",action==3?"Génération locale et vérification du shader…":"Sauvegarde du shader…",muted);
+                string outcome=await Task.Run(()=>action==3?fix.Apply():fix.Remove());
+                Status("Shader AMD · 39f0",outcome,mint);
+                return;
             }
             Buttons(true);Status("EN COURS","Préparation…",muted);
             bool continuous=pause.Checked;

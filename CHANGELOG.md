@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0-beta.1 · 2026-12-18
+
+- Optional offline generation and removal of the AMD 39f0 shader for RDNA 1.4.2-pre.3. See [release notes](release/v1.2.0-beta.1.md).
+- Ajout et retrait indépendants du shader AMD 39f0 depuis le cache local. La saturation de VRAM en natif reste possible.
+
 ## [1.1.1](https://github.com/franforloic93-code/Vodka-RDNA-XeFG-x4x6/releases/tag/v1.1.1) · 2026-12-18
 
 - Packaged the original installer, both guides and the source in a reproducible ZIP.
