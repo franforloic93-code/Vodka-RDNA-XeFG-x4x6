@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0-preview.2 · 2026-12-19
+
+- **XeFG ×4 / ×6 Multi-Launcher** remplace le nom spécifique à VODKA. Le nouvel exécutable est **XeFG-Multi-Launcher-x4x6.exe**. Les sauvegardes restent accessibles.
+- Bouton **LARP More Better** avec choix du moteur standard ou Zen 5. La restauration garde la trace du moteur initial. Seule la détection a été vérifiée sur l’installation 0.6.3.
+- **XeFG ×4 / ×6 Multi-Launcher** now ships as **XeFG-Multi-Launcher-x4x6.exe**. Existing backups remain available.
+- **LARP More Better** now has a dedicated button. Setup selects the standard or Zen 5 engine and tracks the original engine for restoration. Detection was checked on 0.6.3. Gameplay testing is pending.
+
 ## 1.3.0-preview.1 · 2026-12-19
 
 - Détection locale par bouton et par compte Windows. Sélection automatique, choix mémorisé en cas de doublon et nouvelle recherche si le fichier disparaît.

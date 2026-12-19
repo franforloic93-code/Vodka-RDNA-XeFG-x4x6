@@ -54,7 +54,7 @@ internal sealed class Fenetre : Form {
     readonly List<Button> shortcuts=new List<Button>();
     string currentButton;
     bool manualReady;
-    readonly Label sourceLabel,imageMode,inputLabel,profileHint;
+    readonly Label imageMode,inputLabel,profileHint;
     readonly CheckBox consent;
     readonly Label shaderStatus;
     readonly CheckBox pause;
@@ -82,12 +82,12 @@ internal sealed class Fenetre : Form {
     public Fenetre(string cfg,string backupRoot,Language uiLanguage) {
         config=cfg;store=backupRoot;language=uiLanguage;
         Font=new Font("Segoe UI",10);BackColor=bg;ForeColor=ink;AutoScaleMode=AutoScaleMode.None;
-        Caption(this,"XeFG ×4 / ×6   •   Multi-lanceur   •   1.3.0 aperçu"); ClientSize=new Size(650,674);
+        Caption(this,"XeFG ×4 / ×6 Multi-Launcher   •   1.3.0-preview.2"); ClientSize=new Size(650,674);
         StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;
         MaximizeBox=false;DoubleBuffered=true;
         try{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);}catch{ShowIcon=false;}
         Box(this,0,0,650,4,mint);
-        Line(this,"AMD  RADEON     /     DIRECTX  12     /     SOLO",26,19,370,20,9,mint,true);
+        Line(this,"MULTI-LAUNCHER     /     RADEON     /     DX12",26,19,370,20,9,mint,true);
         Line(this,"XeFG   ×4 / ×6",24,39,360,48,23,ink,true);
         french=ActionButton(this,"Français",422,20,100,34);
         english=ActionButton(this,"English",524,20,100,34);
@@ -104,14 +104,13 @@ internal sealed class Fenetre : Form {
             Help(quick,"Détection automatique. Maj + clic pour changer d’installation.");
             quick.Click+=(s,e)=>Shortcut(key);shortcuts.Add(quick);
         }
-        manual=ActionButton(source,"Parcourir…",448,48,140,34);
+        manual=ActionButton(source,"Parcourir…",448,87,140,31);
         manual.Name="manualTarget";
-        Help(manual,"Choisir le .exe du jeu ou le fichier launcher-config.json de VODKA RDNA.");
+        Help(manual,"Choisir le .exe du jeu, larp-launcher.exe ou le fichier launcher-config.json de VODKA RDNA.");
         manual.Click+=(s,e)=>Browse(false);
-        sourceLabel=Line(source,"CIBLE DU PROFIL",12,88,157,27,8.5f,muted,true);
-        folder=Line(source,"",172,87,410,29,9.5f,ink);
+        folder=Line(source,"",12,87,429,31,9.5f,ink);
         folder.Click+=(s,e)=>{if(selected!=null)MessageBox.Show(this,selected.Config,Text);};
-        currentButton=Util.Same(config,Target.DefaultConfig)?"rdna":"";
+        currentButton=Util.Same(config,Target.DefaultConfig)&&File.Exists(config)?"rdna":"";
         var profile=Box(this,26,226,598,137,card);
         Line(profile,"IMAGE",15,9,180,22,8.5f,muted,true);
         inputLabel=Line(profile,"ENTRÉE VODKA",226,9,164,22,8.5f,muted,true);
@@ -205,9 +204,9 @@ internal sealed class Fenetre : Form {
             b.BackColor=chosen?mint:button;b.ForeColor=chosen?bg:ink;
             b.FlatAppearance.MouseOverBackColor=chosen?Color.FromArgb(156,248,222):Color.FromArgb(57,77,102);
         }
-        bool other=Util.Same(Path.GetExtension(config),".exe");
-        pause.Visible=!other;consent.Visible=other;consent.Checked=false;
-        Caption(sourceLabel,other?"JEU SÉLECTIONNÉ":"VODKA RDNA");
+        bool initial=Util.Same(config,Target.DefaultConfig)&&!File.Exists(config);
+        bool other=initial||Util.Same(Path.GetExtension(config),".exe");
+        pause.Visible=!other;consent.Visible=other&&!initial;consent.Checked=false;
         Caption(inputLabel,other?"ENTRÉE DU JEU":"ENTRÉE VODKA");
         Caption(imageMode,other?"Réglages du jeu":"FSR Ultra qualité");
         Caption(profileHint,other?"Inser ouvre OptiScaler. Page ↑ affiche les FPS. Le jeu garde ses réglages.":
@@ -230,8 +229,8 @@ internal sealed class Fenetre : Form {
                 catch(Exception ex){Status("À VÉRIFIER",ex.Message,copper);}
             }
         }catch(Exception ex) {
-            Caption(folder,other?"Jeu à vérifier":"Choisir une installation");hint.SetToolTip(folder,config);
-            Status("DÉTECTION",!other && !File.Exists(config)?
+            Caption(folder,other&&!initial?"Jeu à vérifier":"Choisir une installation");hint.SetToolTip(folder,config);
+            Status("DÉTECTION",initial||(!other && !File.Exists(config))?
                 "Choisissez un lanceur ci-dessus. Si le jeu reste introuvable, utilisez « Parcourir… » pour sélectionner son exécutable.":ex.Message,copper);
         }
         Buttons(false);
@@ -254,6 +253,7 @@ internal sealed class Fenetre : Form {
         }catch(Exception ex){Status("DÉTECTION",ex.Message,copper);}
     }
     void SelectPath(string path,string id,Launchers finder){
+        if(id==LarpMoreBetter.Id)path=LarpMoreBetter.ForProfile(path,store)??path;
         if(id!=""&&!Launchers.Matches(id,path)){
             MessageBox.Show(this,T("Ce fichier ne correspond pas au lanceur choisi. Utilisez le bouton Parcourir pour un autre jeu."),Text,
                 MessageBoxButtons.OK,MessageBoxIcon.Warning);
@@ -290,7 +290,7 @@ internal sealed class Fenetre : Form {
     }
     void Browse(bool rdna,string id="",Launchers finder=null){
         using(var dialog=new OpenFileDialog()){
-            dialog.Title=T(rdna?"Choisir le fichier launcher-config.json de Vodka RDNA":"Choisir une installation");
+            dialog.Title=T(rdna?"Choisir le fichier launcher-config.json de Vodka RDNA":id==LarpMoreBetter.Id?"Choisir larp-launcher.exe ou le moteur du jeu dans bin":"Choisir une installation");
             dialog.Filter=T(rdna?"Configuration Vodka RDNA|launcher-config.json":"Jeu Windows x64|*.exe|Configuration Vodka RDNA|launcher-config.json");
             dialog.FileName=rdna?Target.AppKey:"";dialog.RestoreDirectory=true;
             string start=rdna?Path.GetDirectoryName(Target.DefaultConfig):Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
@@ -299,6 +299,7 @@ internal sealed class Fenetre : Form {
                 string file=dialog.FileName;
                 if(id==""){
                     if(Util.Same(Path.GetFileName(file),Target.AppKey))id="rdna";
+                    else if(LarpMoreBetter.RootOf(file)!=null)id=LarpMoreBetter.Id;
                     else if(Launchers.Matches("revictory",file)&&file.IndexOf("revictory",StringComparison.OrdinalIgnoreCase)>=0)id="revictory";
                     else if(Launchers.Matches("vodka",file))id="vodka";
                     else id=Launchers.CnfEdition(file)??"";
@@ -375,7 +376,7 @@ internal sealed class Fenetre : Form {
             if(ex is System.Net.WebException)message="Téléchargement impossible. Vérifiez Internet ou utilisez les archives locales indiquées dans le guide.\n"+message;
             if(ex is PathTooLongException)message="Chemin trop long pour Windows. Choisissez un dossier RDNA plus court depuis le lanceur et réessayez.";
             Status("OPÉRATION INTERROMPUE",message,copper);
-            MessageBox.Show(this,T(message),T("Profil XeFG ×4"),MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            MessageBox.Show(this,T(message),T("XeFG ×4 / ×6 Multi-Launcher"),MessageBoxButtons.OK,MessageBoxIcon.Warning);
         }finally{
             try{Buttons(false);}catch{restore.Enabled=false;}
         }
@@ -388,10 +389,10 @@ internal static class Programme {
         var language=new Language(data);
         bool first;
         using(var guard=new Mutex(true,@"Local\ProfilRadeon-RDNA-X4-Setup-10",out first)) {
-            if(!first){MessageBox.Show(language.T("Le programme est déjà ouvert."),language.T("Profil XeFG ×4"));return;}
+            if(!first){MessageBox.Show(language.T("Le programme est déjà ouvert."),language.T("XeFG ×4 / ×6 Multi-Launcher"));return;}
             try{
                 Application.Run(new Fenetre(Target.DefaultConfig,Path.Combine(data,"Sauvegardes"),language));
-            } catch(Exception ex){MessageBox.Show(language.T(ex.Message),language.T("Profil XeFG ×4"),MessageBoxButtons.OK,MessageBoxIcon.Error);}
+            } catch(Exception ex){MessageBox.Show(language.T(ex.Message),language.T("XeFG ×4 / ×6 Multi-Launcher"),MessageBoxButtons.OK,MessageBoxIcon.Error);}
         }
     }
 }

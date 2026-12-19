@@ -36,6 +36,65 @@ internal static class ManualTests {
             System.Runtime.InteropServices.Marshal.FinalReleaseComObject(wsh);
         }
     }
+    static void CheckLarp(string root,string store,string packages) {
+        string local=Path.Combine(root,"Account LMB","Local");
+        string folder=Path.Combine(local,"larp-more-better");
+        string bin=Directory.CreateDirectory(Path.Combine(folder,"bin")).FullName;
+        string host=Path.Combine(folder,"larp-launcher.exe"),standard=Path.Combine(bin,"larp.exe");
+        string zen=Path.Combine(bin,"larp-znver5.exe"),ini=Path.Combine(folder,"env.ini");
+        string build=Path.Combine(folder,"BUILD.txt");
+        Header(host,false);Header(standard,false);Header(zen,false);
+        string fsr=Directory.CreateDirectory(Path.Combine(bin,"fsr")).FullName;
+        foreach(string role in new[]{"loader","framegeneration","upscaler"})
+            Header(Path.Combine(fsr,"amd_fidelityfx_"+role+"_dx12.dll"),true);
+        var finder=new Launchers(local,root,new[]{host,standard,zen});
+        string id=LarpMoreBetter.Id;
+        Check(finder.Find(id).Count==0,"ambiguous larp.exe alone is not LARP More Better");
+        File.WriteAllText(build,"larp-more-better v0.6.3 for Windows x64\n");
+        File.WriteAllText(ini,"LARP_CPU_VARIANT = x86-64-v3 # override\n");
+        Check(new Launchers(local,root).Choices(id,store).Single()==standard,"More Better in local app data");
+        Check(finder.Choices(id,store).Single()==standard && Launchers.Label(standard)=="LARP More Better","More Better engine and shortcuts deduplicated");
+        Check(LarpMoreBetter.Resolve(host)==standard && !Launchers.Matches(id,host),"launcher resolves to game only");
+        Check(!Launchers.Matches("cnf-original",standard)&&!Launchers.Matches("cnf-amd",standard)&&
+              !Launchers.Matches("cnf-community",standard)&&!Launchers.Matches("americas",standard),"no confusion with CNF or Americas");
+        Check(!LarpMoreBetter.PreferZen("",null,false)&&LarpMoreBetter.PreferZen("",null,true),"automatic CPU choice");
+        Check(LarpMoreBetter.PreferZen("","znver5",false)&&!LarpMoreBetter.PreferZen("LARP_CPU_VARIANT=x86-64-v3","znver5",true),
+            "CPU setting takes priority over environment");
+        Check(finder.Remember(id,standard,store),"remember LARP folder");
+        File.WriteAllText(ini,"# comment\nLARP_CPU_VARIANT = znver5 # prefer zen\n");
+        Check(finder.Choices(id,store).Single()==zen,"saved folder follows CPU change");
+        Refuses(()=>new Target(standard,store).Preflight(),ManualGame.VariantChanged);
+        File.Delete(zen);
+        Check(finder.Choices(id,store).Single()==standard,"universal fallback without Zen binary");
+        Header(zen,false);
+        string portable=Path.Combine(root,"Jeux","Portable renommé");
+        Directory.CreateDirectory(Path.GetDirectoryName(portable));
+        Directory.Move(folder,portable);
+        host=Path.Combine(portable,"larp-launcher.exe");
+        zen=Path.Combine(portable,@"bin\larp-znver5.exe");
+        standard=Path.Combine(portable,@"bin\larp.exe");
+        ini=Path.Combine(portable,"env.ini");
+        string shortcut=Path.Combine(root,"LARP More Better.lnk");
+        MakeShortcut(shortcut,host);
+        var moved=new Launchers(local,root,new[]{WindowsHints.ReadLink(shortcut)});
+        Check(moved.Choices(id,store).Single()==zen,"moved LARP folder via Windows shortcut");
+        var target=new Target(zen,store);
+        Check(target.OptiSettings()["ProcessFilter.TargetProcessName"]=="larp-znver5.exe","filter uses active LARP engine");
+        Refuses(()=>new ShaderFix(target),ManualGame.Only);
+        if(!String.IsNullOrEmpty(packages)){
+            var engine=new Engine(target,Console.WriteLine);
+            string original=Util.Hash(host),before=Util.Hash(ini);
+            Check(engine.Install(false,packages,true)==ManualGame.Installed&&engine.Verify()==ManualGame.Verified,"LARP installation with split FSR");
+            Check(Util.Hash(host)==original&&Util.Hash(ini)==before&&!File.Exists(Path.Combine(portable,Package.Main)),
+                  "launcher, env.ini and launcher directory untouched");
+            File.WriteAllText(ini,"LARP_CPU_VARIANT=x86-64-v3");
+            string owner=moved.Choices(id,store).Single();
+            Check(owner==zen,"existing LARP profile remains restorable after CPU change");
+            new Engine(new Target(owner,store),Console.WriteLine).Restore();
+            Check(moved.Choices(id,store).Single()==standard&&Package.Files.Keys.All(k=>!File.Exists(target.Resolve(k))),
+                  "LARP restore releases previous engine");
+        }
+    }
     public static void Run(string root,Language lang){
         string store=Path.Combine(root,"save"),dir=Path.Combine(root,"other"),other=Path.Combine(root,"more");
         Directory.CreateDirectory(dir);Directory.CreateDirectory(other);
@@ -162,6 +221,10 @@ internal static class ManualTests {
         Check(lang.T(ManualGame.Only)=="VODKA RDNA only.","localized manual messages");
         using(var form=new Fenetre(game,store,lang)){
             Check(Launchers.Ids.All(k=>form.Controls.Find(k,true).Length==1) && form.Controls.Find("manualTarget",true).Length==1,"all shortcuts and browse visible");
+            var buttons=Launchers.Ids.Concat(new[]{"manualTarget"}).Select(k=>form.Controls.Find(k,true).Single()).ToList();
+            Check(buttons.Count==9&&buttons.All(x=>x.Parent.ClientRectangle.Contains(x.Bounds)&&
+                buttons.All(y=>x==y||!x.Bounds.IntersectsWith(y.Bounds))),"eight launcher buttons and Browse do not overlap");
+            Check(form.Text.Contains("Multi-Launcher")&&buttons.Any(x=>x.Text=="LARP More Better"),"multi-launcher branding and LARP button");
             var box=(CheckBox)form.Controls.Find("offlineFsr",true).Single();
             var install=form.Controls.Find("install",true).Single();
             Check(!install.Enabled&&!form.Controls.Find("shaderAdd",true).Single().Enabled&&
@@ -187,6 +250,7 @@ internal static class ManualTests {
             Check(engine.Last()==null&&Package.Files.Keys.All(k=>!File.Exists(t.Resolve(k))),"restore after changing multiplier");
         }
         Check(Util.ReadText(settings)=="untouched ini"&&Util.ReadText(json)=="untouched json"&&new FileInfo(game).Length==512,"game and launcher files intact");
+        CheckLarp(root,store,packages);
         Console.WriteLine("PASS manual "+checks);
     }
 }

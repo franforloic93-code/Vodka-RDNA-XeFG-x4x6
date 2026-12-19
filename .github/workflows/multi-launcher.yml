@@ -45,7 +45,7 @@ jobs:
         run: python tools/package.py --preview
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: XeFG-Multi-Launcher-v1.3.0-preview.1-FR-EN
+          name: XeFG-Multi-Launcher-x4x6-v1.3.0-preview.2-FR-EN
           path: dist/
           if-no-files-found: error
           retention-days: 30

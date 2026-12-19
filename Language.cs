@@ -29,9 +29,9 @@ internal sealed class Language {
         }catch(IOException){return false;}catch(UnauthorizedAccessException){return false;}
     }
     static readonly Dictionary<string,string> translations=new Dictionary<string,string>(StringComparer.Ordinal) {
-        {"Vodka RDNA   •   Installation du profil XeFG ×4","Vodka RDNA   •   XeFG ×4 setup"},
-        {"XeFG ×4 / ×6   •   Multi-lanceur   •   1.3.0 aperçu","XeFG ×4 / ×6   •   Multi-launcher   •   1.3.0 preview"},
-        {"AMD  RADEON     /     DIRECTX  12     /     SOLO","AMD  RADEON     /     DIRECTX  12     /     SINGLE PLAYER"},
+        {ManualGame.VariantChanged,"The LARP More Better engine has changed. Click its button again before installing."},
+        {"Choisir larp-launcher.exe ou le moteur du jeu dans bin","Choose larp-launcher.exe or the game engine in bin"},
+        {"Choisir le .exe du jeu, larp-launcher.exe ou le fichier launcher-config.json de VODKA RDNA.","Choose the game .exe, larp-launcher.exe or the VODKA RDNA launcher-config.json file."},
         {"CIBLE DU PROFIL","PROFILE TARGET"},
         {ManualGame.Shared,"This folder also contains a launcher. Choose a separate game runtime installation."},
         {"JEU SÉLECTIONNÉ","SELECTED GAME"},

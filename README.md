@@ -1,6 +1,10 @@
-# XeFG ×4 / ×6 · Radeon DX12 · 1.3.0-preview.1
+# XeFG ×4 / ×6 Multi-Launcher · 1.3.0-preview.2
 
 **Version de test / Test build** · [Windows x64 · GitHub Actions](https://github.com/franforloic93-code/Vodka-RDNA-XeFG-x4x6/actions/workflows/multi-launcher.yml?query=branch%3Abeta%2Fmulti-launcher) · [Français](LIRE-MOI.txt) · [English](README-EN.txt)
+
+**Windows x64 · Radeon DX12** — Extrayez le ZIP complet et ouvrez **XeFG-Multi-Launcher-x4x6.exe**. Les profils et sauvegardes des versions précédentes restent au même endroit.
+
+Extract the full ZIP and run **XeFG-Multi-Launcher-x4x6.exe**. Existing profiles and backups stay in their original location.
 
 | Mode | Cible / Target | Fonctionnement / Behavior |
 | --- | --- | --- |
@@ -17,7 +21,7 @@ The manual check accepts a local x64 FidelityFX DX12 runtime (combined DLL or lo
 
 ### Détection / Discovery
 
-**VODKA RDNA** · **VODKA** · **ReVIctory** · **Americas** · **CNF AMD** · **CNF Community** · **CNF Original** · **Parcourir / Browse**
+**VODKA RDNA** · **VODKA** · **ReVIctory** · **Americas** · **CNF AMD** · **CNF Community** · **CNF Original** · **LARP More Better** · **Parcourir / Browse**
 
 **FR** — Cliquez sur le nom du lanceur. Le programme cherche sur ce PC dans la configuration du compte Windows, les installations Americas (y compris les dossiers personnalisés et le mode portable détecté), les raccourcis reconnus du Bureau et du menu Démarrer et les applications enregistrées dans Windows ou ouvertes dans la session. Les mentions de version de CNF dans `BUILD.txt` permettent de reconnaître les dossiers renommés. Il ne lance aucun jeu. Le bouton **Americas** regroupe les moteurs trouvés par Americas.
 
@@ -34,6 +38,21 @@ The manual check accepts a local x64 FidelityFX DX12 runtime (combined DLL or lo
 - Selection does not change game files. Shared folders and existing profiles are protected.
 
 [Build identification](https://github.com/isaac-btw/AmericasLauncher/blob/main/src/AmericasLauncher/Services/InstallFinder.cs) · [Americas settings](https://github.com/isaac-btw/AmericasLauncher/blob/main/src/AmericasLauncher/Models/AppConfig.cs) · [Runner locations](https://github.com/isaac-btw/AmericasLauncher/blob/main/src/AmericasLauncher/Services/RunnerService.cs) · [ReVIctory](https://github.com/isaac-btw/AmericasLauncher/blob/main/src/AmericasLauncher/MainWindow.ReVIctory.cs)
+
+### LARP More Better
+
+**FR** — Activez FSR FG ×2, fermez le jeu et le lanceur, puis cliquez sur **LARP More Better**. La détection reconnaît le dossier local et les copies portables. Si nécessaire, sélectionnez **larp-launcher.exe** via **Parcourir**. Le programme cible le moteur dans le sous-dossier **bin** et laisse le lanceur intact.
+
+**EN** — Enable FSR FG ×2, close the game and launcher, then click **LARP More Better**. Setup recognizes the local folder and portable copies. If needed, use **Browse** to select **larp-launcher.exe**. Setup targets the engine in **bin** and leaves the launcher untouched.
+
+| Sélection / Selection | Moteur / Engine |
+| --- | --- |
+| Standard, x86-64-v3 | **bin/larp.exe** |
+| Zen 5 avec AVX-512 ou choix znver5, si disponible / Zen 5 with AVX-512 or znver5 override, if present | **bin/larp-znver5.exe** |
+
+Le [lanceur Windows](https://github.com/larp-more-better/larp-more-better/blob/main/launcher/apps/larp-launcher/src/discover.rs) donne la priorité à **LARP_CPU_VARIANT** dans **env.ini**. Si vous changez de moteur après installation, restaurez le profil avant de le réinstaller. Détection testée sur la version 0.6.3. Le ×4 et le ×6 restent à confirmer en jeu.
+
+The Windows launcher reads **LARP_CPU_VARIANT** from **env.ini** first. After changing engines, restore the previous profile before reinstalling. Detection was checked on 0.6.3. In-game ×4 and ×6 still need confirmation.
 
 ## VODKA RDNA · Versions précédentes / Earlier versions
 

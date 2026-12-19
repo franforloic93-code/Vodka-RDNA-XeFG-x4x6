@@ -9,6 +9,7 @@ namespace ProfilRadeon {
 // A launcher can start the renderer from a different directory. Only the
 // selected offline game owns this manual profile. Never open it as JSON.
 internal static class ManualGame {
+    internal const string VariantChanged="Le moteur LARP More Better a changé. Cliquez à nouveau sur son bouton avant d’installer.";
     internal const string InvalidExe="Choisissez le jeu Windows x64, pas le lanceur, un outil ou un installateur.";
     internal const string Missing="Composant FSR FG DX12 x64 introuvable. Installez FidelityFX depuis votre lanceur et vérifiez le dossier du jeu.";
     internal const string Shared="Le jeu partage ce dossier avec un lanceur. Choisissez une installation séparée du moteur de jeu.";
@@ -83,6 +84,8 @@ internal static class ManualGame {
     }
     internal static void CheckInstall(Target t) {
         Validate(t.Config);
+        string current=LarpMoreBetter.Resolve(t.Config);
+        if(current!=null&&!Util.Same(current,t.Config))throw new IOException(VariantChanged);
         foreach(var rel in new[]{"EasyAntiCheat","EasyAntiCheat_EOS","BattlEye","BEService.exe","start_protected_game.exe","EasyAntiCheat_EOS_Setup.exe"}){
             string path=Path.Combine(t.Dir,rel);
             if(Directory.Exists(path)||File.Exists(path))throw new IOException(Offline);
@@ -95,7 +98,11 @@ internal static class ManualGame {
             throw new IOException(Conflict);
     }
     internal static void CheckClosed(string exe) {
-        foreach(var name in new[]{Path.GetFileNameWithoutExtension(exe),"launcher",Path.GetFileNameWithoutExtension(exe)+"-launcher"}){
+        string root=LarpMoreBetter.RootOf(exe);
+        string stem=Path.GetFileNameWithoutExtension(exe);
+        string[] names=root==null?new[]{stem,"launcher",stem+"-launcher"}:
+            new[]{"larp","larp-znver5","larp-launcher","launcher"};
+        foreach(var name in names){
             var procs=Process.GetProcessesByName(name);
             try{
                 foreach(var p in procs) {
@@ -103,7 +110,9 @@ internal static class ManualGame {
                     try{file=p.MainModule.FileName;}
                     catch(InvalidOperationException){continue;}
                     catch(System.ComponentModel.Win32Exception){if(Util.Same(name,"launcher"))continue;throw new IOException(Closed);}
-                    if(Util.Same(Path.GetDirectoryName(file),Path.GetDirectoryName(exe)))throw new IOException(Closed);
+                    if(Util.Same(Path.GetDirectoryName(file),Path.GetDirectoryName(exe))||
+                       (root!=null&&Util.Same(name,"larp-launcher")&&Util.Same(Path.GetDirectoryName(file),root)))
+                        throw new IOException(Closed);
                 }
             }finally{foreach(var p in procs)p.Dispose();}
         }

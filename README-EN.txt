@@ -1,11 +1,11 @@
-﻿RADEON DX12    /    OPTISCALER + XeFG ×4 / ×6
-Installer 1.3.0-preview.1   •   Guide updated 19 December 2026   •   Community project
+﻿XeFG ×4 / ×6 Multi-Launcher    /    RADEON DX12
+Installer 1.3.0-preview.2   •   Guide updated 19 December 2026   •   Community project
 
 LAUNCHER SELECTION
 
 1. Use an offline single-player game without anti-cheat, on Radeon with
 DirectX 12. Enable FSR FG ×2 in your game or launcher, then close both.
-2. Extract the full ZIP outside the game folder. Run Vodka-RDNA-x4.exe
+2. Extract the full ZIP outside the game folder. Run XeFG-Multi-Launcher-x4x6.exe
 and click the launcher name. Setup checks this PC's configuration and
 shortcuts. Americas lists detected runtimes. If several copies match,
 choose once per button and Windows account. Shift + click to change.
@@ -25,6 +25,16 @@ Manual mode preserves the .exe, saved games, launcher and game settings.
 Shader 39f0, the high-speed setting and launcher log checks are specific to
 VODKA RDNA. The checks cannot guarantee in-game compatibility or detect all
 protections.
+
+LARP MORE BETTER
+
+Click LARP More Better. If a portable copy is missing, use Browse to select
+larp-launcher.exe. Setup locates bin\larp.exe or bin\larp-znver5.exe based
+on the CPU and LARP_CPU_VARIANT in env.ini. The launcher and its settings
+remain untouched. If you switch engines, restore the old profile before
+reinstalling. Detection was verified on 0.6.3. In-game ×4 and ×6 are untested.
+
+VODKA RDNA
 
 For VODKA RDNA, select launcher-config.json with the VODKA RDNA button. The
 following instructions cover this mode.
@@ -52,8 +62,8 @@ generated frames. Multiplying the logged rate by 4 or 6 is unreliable.
 
 OPTIONAL AMD SHADER · BETA
 
-Extract the entire ZIP. Keep Shader39.exe next to Vodka-RDNA-x4.exe.
-SHA256.txt lists both hashes. Run Vodka-RDNA-x4.exe.
+Extract the entire ZIP. Keep Shader39.exe next to XeFG-Multi-Launcher-x4x6.exe.
+SHA256.txt lists both hashes. Run XeFG-Multi-Launcher-x4x6.exe.
 The Add shader button works independently of the ×4 or ×6 profile.
 
 1. Use the standard x64 build of VODKA RDNA 1.4.2-pre.3 on AMD Radeon.
@@ -89,7 +99,7 @@ QUICK START
 2. Open Vodka RDNA and configure the game and data folders. If needed, install
    AMD FidelityFX (FSR) in the launcher. Close the game and launcher completely,
    including the launcher’s system tray icon.
-3. Run Vodka-RDNA-x4.exe. Check the detected folder, click Install ×4 and
+3. Run XeFG-Multi-Launcher-x4x6.exe. Check the detected folder, click Install ×4 and
    review the summary before confirming.
 4. When installation finishes, launch the game yourself from Vodka RDNA.
    Play for a moment in offline single-player mode, then press Insert and
@@ -180,7 +190,7 @@ TROUBLESHOOTING
 • ×4 unconfirmed — play a session and press Insert. Check for FSR FG input,
   XeFG output and a 4x multiplier. Use Restore if the game becomes unstable.
 • Download failed — place the two original archives listed below next to
-  Vodka-RDNA-x4.exe without extracting them. Setup rejects other versions or
+  XeFG-Multi-Launcher-x4x6.exe without extracting them. Setup rejects other versions or
   files with different checksums.
 
 ORIGINAL PROJECT ARCHIVES

@@ -19,9 +19,11 @@ using System.Reflection;
 using Map = System.Collections.Generic.Dictionary<string,object>;
 using Pairs = System.Collections.Generic.Dictionary<string,string>;
 
-[assembly: AssemblyTitle("XeFG x4/x6 | Radeon DX12")]
-[assembly: AssemblyDescription("Installation et restauration du profil OptiScaler pour VODKA RDNA et jeux DX12 compatibles")]
-[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyTitle("XeFG ×4 / ×6 Multi-Launcher")]
+[assembly: AssemblyProduct("XeFG ×4 / ×6 Multi-Launcher")]
+[assembly: AssemblyDescription("Profils OptiScaler XeFG pour les lanceurs de jeux DX12 compatibles sur Radeon")]
+[assembly: AssemblyVersion("1.3.0.2")]
+[assembly: AssemblyInformationalVersion("1.3.0-preview.2")]
 
 namespace ProfilRadeon {
 internal sealed class Package {

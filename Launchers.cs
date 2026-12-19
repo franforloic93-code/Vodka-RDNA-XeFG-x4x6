@@ -9,13 +9,14 @@ namespace ProfilRadeon {
 // Paths from a launcher configuration still need local path, filename,
 // runtime and conflict checks. Only the VODKA RDNA button selects a JSON.
 internal sealed class Launchers {
-    public static readonly string[] Ids={"rdna","revictory","vodka","americas","cnf-amd","cnf-community","cnf-original"};
-    public static readonly string[] Names={"VODKA RDNA","ReVIctory","VODKA","Americas","CNF AMD","CNF Community","CNF Original"};
+    public static readonly string[] Ids={"rdna","revictory","vodka","americas","cnf-amd","cnf-community","cnf-original",LarpMoreBetter.Id};
+    public static readonly string[] Names={"VODKA RDNA","ReVIctory","VODKA","Americas","CNF AMD","CNF Community","CNF Original",LarpMoreBetter.Title};
     readonly string local,roaming;
+    readonly bool desktop;
     readonly List<string> hints=new List<string>();
     readonly Dictionary<string,Map> homes=new Dictionary<string,Map>(StringComparer.OrdinalIgnoreCase);
     public Launchers():this(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),WindowsHints.Get()){}
+                            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),WindowsHints.Get()){desktop=true;}
     // Tests supply isolated Windows locations and synthetic launcher paths.
     internal Launchers(string local,string roaming, IEnumerable<string> shortcuts=null) {
         this.local=local;this.roaming=roaming;
@@ -38,7 +39,7 @@ internal sealed class Launchers {
             if(alt!=null&&!homes.ContainsKey(alt))homes.Add(alt,Json(Path.Combine(alt,"config.json")));
         }
     }
-    static string ReadSmall(string file) {
+    internal static string ReadSmall(string file) {
         try {
             Util.Safe(file);
             if(File.Exists(file)&&new FileInfo(file).Length<=1048576)return Util.ReadText(file);
@@ -61,7 +62,7 @@ internal sealed class Launchers {
         object value;
         return obj!=null && obj.TryGetValue(key,out value)?value as Map:null;
     }
-    static string Local(string raw) {
+    internal static string Local(string raw) {
         if(String.IsNullOrWhiteSpace(raw))return null;
         try {
             string path=Util.Full(raw);
@@ -103,7 +104,7 @@ internal sealed class Launchers {
     // Same executable in three editions. Match Americas' BUILD.txt markers
     // before using conventional folder names, including on renamed installs.
     internal static string CnfEdition(string path) {
-        if(!Util.Same(Path.GetFileName(path),"larp.exe"))return null;
+        if(!Util.Same(Path.GetFileName(path),"larp.exe")||LarpMoreBetter.RootOf(path)!=null)return null;
         string safe=Local(path);
         if(safe==null)return null;
         string bin=Path.GetDirectoryName(safe);
@@ -120,6 +121,7 @@ internal sealed class Launchers {
     }
     internal static string Label(string path) {
         string name=Path.GetFileName(path);
+        if(LarpMoreBetter.RootOf(path)!=null)return LarpMoreBetter.Title;
         if(Util.Same(name,"larp.exe")){
             int index=Array.IndexOf(Ids,CnfEdition(path));
             return index<0?"CNF":Names[index];
@@ -144,11 +146,16 @@ internal sealed class Launchers {
                 d=Path.Combine(data,"CNF-Larp"+CnfSuffix(id));
             string candidate=Path.Combine(d,"bin","larp.exe");
             string edition=CnfEdition(candidate);
-            if(edition==null||edition==id)Add(result,candidate,"larp.exe");
+            if((edition==null||edition==id)&&LarpMoreBetter.RootOf(candidate)==null)Add(result,candidate,"larp.exe");
         }
     }
     public List<string> Find(string id) {
         var result=new List<string>();
+        if(id==LarpMoreBetter.Id){
+            foreach(string path in LarpMoreBetter.Locations(local,hints,desktop))
+                Add(result,path,Path.GetFileName(path));
+            return result;
+        }
         if(id=="rdna"){
             Add(result,Path.Combine(roaming,@"app.vglalala.vodka-rdna\launcher-config.json"),Target.AppKey);
             return result;
@@ -182,6 +189,8 @@ internal sealed class Launchers {
     internal static bool Matches(string id,string path) {
         if(!Ids.Contains(id))return false;
         string name=Path.GetFileName(path);
+        if(id==LarpMoreBetter.Id)return LarpMoreBetter.EngineName(name)&&LarpMoreBetter.RootOf(path)!=null;
+        if(LarpMoreBetter.EngineName(name)&&LarpMoreBetter.RootOf(path)!=null)return false;
         if(id=="americas")return new[]{"larp.exe","vodka.exe","victory.exe"}.Contains(name,StringComparer.OrdinalIgnoreCase);
         if(id.StartsWith("cnf-",StringComparison.Ordinal)){
             string edition=CnfEdition(path);
@@ -226,9 +235,14 @@ internal sealed class Launchers {
     internal List<string> Choices(string id,string store,bool reselect=false) {
         if(!Ids.Contains(id))return new List<string>();
         string saved=Local(ReadSmall(Preference(id)).Trim());
+        if(id==LarpMoreBetter.Id&&saved!=null)saved=LarpMoreBetter.ForProfile(saved,store);
         if(saved!=null&&(!Matches(id,saved)||Assess(saved,store)==State.Invalid))saved=null;
         if(!reselect&&saved!=null)return new List<string>{saved};
         var all=Find(id);
+        if(id==LarpMoreBetter.Id){
+            all=all.Select(x=>LarpMoreBetter.ForProfile(x,store)).Where(x=>x!=null)
+                   .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        }
         if(saved!=null)Add(all,saved,Path.GetFileName(saved));
         var usable=new List<string>();
         var blocked=new List<string>();
@@ -269,7 +283,7 @@ internal static class WindowsHints {
     }
     static bool Relevant(string path){
         return System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(path),
-            @"americas|revictory|vodka|cnf|larpcity|larp[-_ ]amd",
+            @"americas|revictory|vodka|cnf|larpcity|larp[-_ ]amd|larp.*more.*better|larp[-_ ]launcher|^larp\.lnk$",
             System.Text.RegularExpressions.RegexOptions.IgnoreCase);
     }
     // Several unrelated builds are named victory.exe. A process name
@@ -301,7 +315,7 @@ internal static class WindowsHints {
             Shortcuts(result,Environment.GetFolderPath(folder),1);
         int session;
         using(var current=System.Diagnostics.Process.GetCurrentProcess())session=current.SessionId;
-        foreach(string name in new[]{"AmericasLauncher","victory","vodka","vodka-launcher","larp"}){
+        foreach(string name in new[]{"AmericasLauncher","victory","vodka","vodka-launcher","larp","larp-launcher","larp-znver5"}){
             foreach(var hive in new[]{Microsoft.Win32.Registry.CurrentUser,Microsoft.Win32.Registry.LocalMachine}){
                 try{
                     using(var key=hive.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths\"+name+".exe",false)){

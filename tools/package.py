@@ -8,10 +8,10 @@ from zipfile import ZipFile, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist"
 SRC = ROOT / "build" / "rdna"
-NAME = "Vodka-RDNA-XeFG-x4x6-v1.3.0-preview.1-FR-EN.zip"
-BIN = ("Vodka-RDNA-x4.exe", "Shader39.exe")
+NAME = "XeFG-Multi-Launcher-x4x6-v1.3.0-preview.2-FR-EN.zip"
+BIN = ("XeFG-Multi-Launcher-x4x6.exe", "Shader39.exe")
 GUIDES = ("README-EN.txt", "LIRE-MOI.txt")
-CODE = ("Setup.cs", "Interface.cs", "Language.cs", "ShaderFix.cs", "ManualGame.cs", "Launchers.cs", "profil.ico",
+CODE = ("Setup.cs", "Interface.cs", "Language.cs", "ShaderFix.cs", "ManualGame.cs", "Launchers.cs", "LarpMoreBetter.cs", "profil.ico",
         "compiler.cmd", "tools/build_shader.py", "tools/package.py", "tests/check.cmd",
         "tests/ShaderTests.cs", "tests/ManualTests.cs", "shader/NOTICE.md", "shader/shader39.rs")
 
@@ -54,7 +54,7 @@ def main():
         old = OUT / "XeFG-1.2.0-beta.1-sources.zip"
         if digest(old) != "d4178756a1373d993d7cc4ae5b8882ce79f7166b955c0e6d7ed7ef0c6831d23c":
             raise ValueError("Missing or different helper source")
-        setup = OUT / "XeFG-1.3.0-preview.1-setup-sources.zip"
+        setup = OUT / "XeFG-1.3.0-preview.2-setup-sources.zip"
         pack(setup, source)
         sums = "".join(f"{digest(p)}  {p.name}\n" for p in (OUT / NAME, setup, old))
         (OUT / "SHA256SUMS.txt").write_text(sums, encoding="ascii")
@@ -87,7 +87,7 @@ def main():
         if digest(archive) not in source["generator/Cargo.lock"].decode():
             raise ValueError("Dependency integrity check failed for "+file)
         source["generator/dependencies/"+file] = archive.read_bytes()
-    sources = OUT / "XeFG-1.3.0-preview.1-sources.zip"
+    sources = OUT / "XeFG-1.3.0-preview.2-sources.zip"
     pack(sources, source)
     sums = "".join(f"{digest(p)}  {p.name}\n" for p in (OUT / NAME, sources))
     (OUT / "SHA256SUMS.txt").write_text(sums, encoding="ascii")
