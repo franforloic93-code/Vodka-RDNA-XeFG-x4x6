@@ -272,7 +272,8 @@ internal sealed class Fenetre : Form {
             dialog.StartPosition=FormStartPosition.CenterParent;
             var options=new ListBox{Bounds=new Rectangle(16,16,618,181),Font=Font,BackColor=card,
                 ForeColor=ink,HorizontalScrollbar=true,IntegralHeight=false};
-            options.Items.AddRange(paths.ToArray());dialog.Controls.Add(options);
+            foreach(string path in paths)options.Items.Add(Launchers.Label(path)+"    ·    "+path);
+            dialog.Controls.Add(options);
             var browse=ActionButton(dialog,"Parcourir…",16,215,146,38);
             browse.DialogResult=DialogResult.Retry;
             var accept=ActionButton(dialog,"Sélectionner",339,215,146,38,true);
@@ -284,7 +285,7 @@ internal sealed class Fenetre : Form {
             dialog.AcceptButton=accept;dialog.CancelButton=cancel;
             captions.Remove(accept);captions.Remove(cancel);captions.Remove(browse);
             var result=dialog.ShowDialog(this);
-            return result==DialogResult.Retry?"":result==DialogResult.OK?options.SelectedItem as string:null;
+            return result==DialogResult.Retry?"":result==DialogResult.OK?paths[options.SelectedIndex]:null;
         }
     }
     void Browse(bool rdna,string id="",Launchers finder=null){
@@ -298,9 +299,9 @@ internal sealed class Fenetre : Form {
                 string file=dialog.FileName;
                 if(id==""){
                     if(Util.Same(Path.GetFileName(file),Target.AppKey))id="rdna";
-                    else if(Launchers.Matches("revictory",file))id="revictory";
+                    else if(Launchers.Matches("revictory",file)&&file.IndexOf("revictory",StringComparison.OrdinalIgnoreCase)>=0)id="revictory";
                     else if(Launchers.Matches("vodka",file))id="vodka";
-                    // A plain larp.exe is ambiguous between CNF editions.
+                    else id=Launchers.CnfEdition(file)??"";
                     if(id!="")finder=new Launchers(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                                                   Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
                 }

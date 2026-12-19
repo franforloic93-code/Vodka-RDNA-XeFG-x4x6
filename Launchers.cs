@@ -100,6 +100,33 @@ internal sealed class Launchers {
     static string CnfSuffix(string id) {
         return id=="cnf-amd"?"-AMD":id=="cnf-community"?"-Community":"";
     }
+    // Same executable in three editions. Match Americas' BUILD.txt markers
+    // before using conventional folder names, including on renamed installs.
+    internal static string CnfEdition(string path) {
+        if(!Util.Same(Path.GetFileName(path),"larp.exe"))return null;
+        string safe=Local(path);
+        if(safe==null)return null;
+        string bin=Path.GetDirectoryName(safe);
+        if(!Util.Same(Path.GetFileName(bin),"bin"))return null;
+        string root=Path.GetDirectoryName(bin);
+        if(String.IsNullOrEmpty(root)||root.Length<=3)return null;
+        string build=ReadSmall(Path.Combine(root,"BUILD.txt")).TrimStart();
+        if(build.StartsWith("LarpCity",StringComparison.OrdinalIgnoreCase))return "cnf-community";
+        if(build.IndexOf("iceboerg00/larp-amd",StringComparison.OrdinalIgnoreCase)>=0 ||
+           build.IndexOf("iceboerg00--larp-amd",StringComparison.OrdinalIgnoreCase)>=0)return "cnf-amd";
+        foreach(string variant in new[]{"cnf-original","cnf-community","cnf-amd"})
+            if(Util.Same(Path.GetFileName(root),"CNF-Larp"+CnfSuffix(variant)))return variant;
+        return null;
+    }
+    internal static string Label(string path) {
+        string name=Path.GetFileName(path);
+        if(Util.Same(name,"larp.exe")){
+            int index=Array.IndexOf(Ids,CnfEdition(path));
+            return index<0?"CNF":Names[index];
+        }
+        if(Util.Same(name,"victory.exe"))return "ReVIctory";
+        return Util.Same(name,Target.AppKey)?"VODKA RDNA":"VODKA";
+    }
     static void FromAmericas(List<string> result,string id,string home,Map settings) {
         string data=Path.GetDirectoryName(home);
         if(id=="revictory") {
@@ -115,7 +142,9 @@ internal sealed class Launchers {
             string d=Local(Field(settings,"Cnf"+kind+"Folder"));
             if(d==null||Local(Path.Combine(d,@"bin\larp.exe"))==null||!File.Exists(Path.Combine(d,@"bin\larp.exe")))
                 d=Path.Combine(data,"CNF-Larp"+CnfSuffix(id));
-            Add(result,Path.Combine(d,"bin","larp.exe"),"larp.exe");
+            string candidate=Path.Combine(d,"bin","larp.exe");
+            string edition=CnfEdition(candidate);
+            if(edition==null||edition==id)Add(result,candidate,"larp.exe");
         }
     }
     public List<string> Find(string id) {
@@ -141,11 +170,12 @@ internal sealed class Launchers {
                 if(Util.Same(Path.GetFileName(exe),"vodka-launcher.exe"))
                     Add(result,Path.Combine(Path.GetDirectoryName(exe),"vodka.exe"),"vodka.exe");
             }
-            // All three CNF versions use the same filename. Never guess the
-            // edition from larp.exe alone.
-            if(id.StartsWith("cnf-",StringComparison.Ordinal) &&
-               exe.EndsWith(@"\CNF-Larp"+CnfSuffix(id)+@"\bin\larp.exe",StringComparison.OrdinalIgnoreCase))
-                Add(result,exe,"larp.exe");
+            if(id.StartsWith("cnf-",StringComparison.Ordinal)){
+                string path=exe;
+                if(Util.Same(Path.GetFileName(exe),"series-s.cmd")||Util.Same(Path.GetFileName(exe),"series-x.cmd"))
+                    path=Path.Combine(Path.GetDirectoryName(exe),@"bin\larp.exe");
+                if(CnfEdition(path)==id)Add(result,path,"larp.exe");
+            }
         }
         return result;
     }
@@ -153,7 +183,11 @@ internal sealed class Launchers {
         if(!Ids.Contains(id))return false;
         string name=Path.GetFileName(path);
         if(id=="americas")return new[]{"larp.exe","vodka.exe","victory.exe"}.Contains(name,StringComparer.OrdinalIgnoreCase);
-        return Util.Same(name,id=="rdna"?Target.AppKey:id=="revictory"?"victory.exe":id=="vodka"?"vodka.exe":"larp.exe");
+        if(id.StartsWith("cnf-",StringComparison.Ordinal)){
+            string edition=CnfEdition(path);
+            return Util.Same(name,"larp.exe")&&(edition==null||id==edition);
+        }
+        return Util.Same(name,id=="rdna"?Target.AppKey:id=="revictory"?"victory.exe":"vodka.exe");
     }
     // Distinguish a valid location that needs attention from an unrelated
     // file (notably the RDNA edition, which also uses vodka.exe).
@@ -235,8 +269,17 @@ internal static class WindowsHints {
     }
     static bool Relevant(string path){
         return System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(path),
-            @"americas|revi?ctory|victory|vodka|cnf[-_ ]?larp|larp[-_ ]?cnf",
+            @"americas|revictory|vodka|cnf|larpcity|larp[-_ ]amd",
             System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    }
+    // Several unrelated builds are named victory.exe. A process name
+    // alone does not identify a standalone ReVIctory installation.
+    static void Hint(List<string> result,string path,string label=""){
+        if(String.IsNullOrWhiteSpace(path))return;
+        if(path.EndsWith(@"\victory.exe",StringComparison.OrdinalIgnoreCase) &&
+           label.IndexOf("revictory",StringComparison.OrdinalIgnoreCase)<0 &&
+           path.IndexOf("revictory",StringComparison.OrdinalIgnoreCase)<0)return;
+        result.Add(path);
     }
     static void Shortcuts(List<string> result,string dir,int depth) {
         if(String.IsNullOrEmpty(dir))return;
@@ -245,7 +288,7 @@ internal static class WindowsHints {
             if(!Directory.Exists(dir))return;
             foreach(string lnk in Directory.EnumerateFiles(dir,"*.lnk").Where(Relevant).Take(20)) {
                 string exe=ReadLink(lnk);
-                if(!String.IsNullOrEmpty(exe))result.Add(exe);
+                Hint(result,exe,Path.GetFileName(lnk));
             }
             if(depth>0)foreach(string sub in Directory.EnumerateDirectories(dir).Where(Relevant).Take(15))
                 Shortcuts(result,sub,depth-1);
@@ -259,11 +302,19 @@ internal static class WindowsHints {
         int session;
         using(var current=System.Diagnostics.Process.GetCurrentProcess())session=current.SessionId;
         foreach(string name in new[]{"AmericasLauncher","victory","vodka","vodka-launcher","larp"}){
+            foreach(var hive in new[]{Microsoft.Win32.Registry.CurrentUser,Microsoft.Win32.Registry.LocalMachine}){
+                try{
+                    using(var key=hive.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths\"+name+".exe",false)){
+                        string entry=key==null?null:key.GetValue("") as string;
+                        if(!String.IsNullOrWhiteSpace(entry))Hint(result,entry.Trim().Trim('"'));
+                    }
+                }catch(IOException){}catch(System.Security.SecurityException){}catch(UnauthorizedAccessException){}
+            }
             foreach(var p in System.Diagnostics.Process.GetProcessesByName(name))
                 using(p)try{
                     if(p.SessionId==session){
                         var module=p.MainModule;
-                        if(module!=null)result.Add(module.FileName);
+                        if(module!=null)Hint(result,module.FileName);
                     }
                 }catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){}catch(NotSupportedException){}
         }

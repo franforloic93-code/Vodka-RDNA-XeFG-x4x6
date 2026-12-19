@@ -23,6 +23,19 @@ internal static class ManualTests {
             s.Position=148;w.Write((ushort)240);w.Write((ushort)(dll?0x2022:0x22));w.Write((ushort)0x20b);
         }
     }
+    // Exercise the real read-only IShellLinkW path with a local fixture.
+    static void MakeShortcut(string file,string target) {
+        object wsh=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+        object link=null;
+        try{
+            link=wsh.GetType().InvokeMember("CreateShortcut",System.Reflection.BindingFlags.InvokeMethod,null,wsh,new object[]{file});
+            link.GetType().InvokeMember("TargetPath",System.Reflection.BindingFlags.SetProperty,null,link,new object[]{target});
+            link.GetType().InvokeMember("Save",System.Reflection.BindingFlags.InvokeMethod,null,link,null);
+        }finally{
+            if(link!=null)System.Runtime.InteropServices.Marshal.FinalReleaseComObject(link);
+            System.Runtime.InteropServices.Marshal.FinalReleaseComObject(wsh);
+        }
+    }
     public static void Run(string root,Language lang){
         string store=Path.Combine(root,"save"),dir=Path.Combine(root,"other"),other=Path.Combine(root,"more");
         Directory.CreateDirectory(dir);Directory.CreateDirectory(other);
@@ -62,10 +75,10 @@ internal static class ManualTests {
         Check(list.Find("revictory").Single()==revExe && list.Find("cnf-amd").Single()==cnfExe,"default locations and versioned FSR");
         string user=Directory.CreateDirectory(Path.Combine(root,"personal")).FullName;
         string copy=Path.Combine(user,"victory.exe");Header(copy,false);
-        File.WriteAllText(config,Util.Json(new {CnfCommunityFolder=Path.GetDirectoryName(cnf),ReVIctoryFolder=user,LauncherInstalledReVIctoryExe=copy}));
+        File.WriteAllText(config,Util.Json(new {CnfAmdFolder=Path.GetDirectoryName(cnf),ReVIctoryFolder=user,LauncherInstalledReVIctoryExe=copy}));
         list=new Launchers(local,root);
         Check(list.Find("revictory").Count==2 && list.Find("americas").Count==3,"distinct copies and deduplication");
-        Check(list.Find("cnf-community").Single()==cnfExe,"custom CNF location");
+        Check(list.Find("cnf-amd").Single()==cnfExe,"custom CNF location");
         // A preexisting launcher next to a second copy must not cause a prompt.
         string host=Path.Combine(user,"AmericasLauncher.exe");
         Header(host,false);
@@ -86,6 +99,21 @@ internal static class ManualTests {
         var linkedAccount=new Launchers(secondLocal,secondRoaming,new[]{revExe,revExe,cnfExe});
         Check(linkedAccount.Choices("revictory",store).Single()==revExe,"standalone shortcut target deduplicated");
         Check(linkedAccount.Find("cnf-amd").Single()==cnfExe&&!linkedAccount.Find("cnf-original").Any(),"CNF editions separated");
+        string renamed=Directory.CreateDirectory(Path.Combine(root,"Jeux","Installation personnalisée")).FullName;
+        string renamedExe=Path.Combine(Directory.CreateDirectory(Path.Combine(renamed,"bin")).FullName,"larp.exe");
+        Header(renamedExe,false);
+        Header(Path.Combine(renamed,"bin","amd_fidelityfx_dx12.dll"),true);
+        string script=Path.Combine(renamed,"series-x.cmd"),build=Path.Combine(renamed,"BUILD.txt");
+        File.WriteAllText(script,"never execute");
+        File.WriteAllText(build,"LarpCity v1.3.1");
+        var renamedList=new Launchers(secondLocal,secondRoaming,new[]{script});
+        Check(renamedList.Choices("cnf-community",store).Single()==renamedExe &&
+              Launchers.Label(renamedExe)=="CNF Community","renamed CNF via shortcut and build identity");
+        Check(!renamedList.Remember("cnf-amd",renamedExe,store),"mismatched edition not remembered");
+        Check(renamedList.Remember("cnf-community",renamedExe,store),"remember matching CNF edition");
+        File.WriteAllText(build,"larp.exe built from github.com/iceboerg00/larp-amd");
+        Check(!renamedList.Choices("cnf-community",store).Any() &&
+              renamedList.Choices("cnf-amd",store).Single()==renamedExe,"recheck edition after a folder is reused");
         File.Delete(copy);
         Check(new Launchers(local,root).Choices("revictory",store).Single()==revExe,"missing saved copy rediscovered");
         // Portable installs use LauncherData and can use a separate runner volume.
@@ -100,7 +128,11 @@ internal static class ManualTests {
         File.WriteAllText(Path.Combine(launcherData,"config.json"),Util.Json(new {CustomRunnersDir=runnerRoot}));
         Check(!new Launchers(secondLocal,secondRoaming,new[]{hostExe}).Find("revictory").Any(),"portable marker required");
         File.WriteAllText(Path.Combine(portable,"portable.txt"),"");
-        var portableUser=new Launchers(secondLocal,secondRoaming,new[]{hostExe});
+        string shortcut=Path.Combine(root,"AmericasLauncher.lnk");
+        MakeShortcut(shortcut,hostExe);
+        string beforeLink=Util.Hash(shortcut),resolved=WindowsHints.ReadLink(shortcut);
+        Check(Util.Same(resolved,hostExe)&&Util.Hash(shortcut)==beforeLink,"read a real Windows shortcut without modification");
+        var portableUser=new Launchers(secondLocal,secondRoaming,new[]{resolved});
         Check(portableUser.Choices("revictory",store).Single()==customExe,"portable Americas and custom releases");
         File.WriteAllText(Path.Combine(customDir,".al-release.txt"),"active=0\nexe=victory.exe\n");
         Check(!portableUser.Find("revictory").Any(),"inactive releases ignored");
