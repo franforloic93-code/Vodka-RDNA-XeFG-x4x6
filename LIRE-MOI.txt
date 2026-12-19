@@ -6,10 +6,12 @@ SÉLECTION DU LANCEUR
 1. Vérifiez que le jeu est en solo hors ligne, sans anti-triche, en DirectX
 12 sur Radeon. Activez FSR Frame Generation ×2 dans les réglages du jeu ou
 du lanceur. Fermez les deux.
-2. Extrayez le ZIP complet hors du jeu et ouvrez Vodka-RDNA-x4.exe. Cliquez
-sur votre lanceur. Americas regroupe les moteurs détectés. Si plusieurs
-copies apparaissent, sélectionnez la bonne. « Parcourir… » reste disponible
-pour choisir le .exe qui effectue le rendu.
+2. Extrayez le ZIP complet hors du jeu et ouvrez Vodka-RDNA-x4.exe.
+Cliquez sur le nom du lanceur. La recherche utilise la configuration et
+les raccourcis de ce PC. Americas regroupe les moteurs trouvés. En cas de
+doublon, choisissez la bonne copie une fois par bouton et par compte
+Windows. Maj + clic permet de changer. Si le fichier disparaît, la recherche
+reprend. « Parcourir… » reste disponible pour choisir le .exe du jeu.
 3. Vérifiez le nom du jeu et le chemin affiché à la confirmation. Cochez la
 case seulement si les conditions sont remplies. Choisissez « Installer le ×4
 ». L’outil vérifie les composants FidelityFX DX12 du jeu et refuse un profil

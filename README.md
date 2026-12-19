@@ -19,9 +19,19 @@ The manual check accepts a local x64 FidelityFX DX12 runtime (combined DLL or lo
 
 **VODKA RDNA** · **VODKA** · **ReVIctory** · **Americas** · **CNF AMD** · **CNF Community** · **CNF Original** · **Parcourir / Browse**
 
-Americas regroupe les moteurs détectés. Choisissez le bon chemin si plusieurs installations existent. Un bouton indique une méthode de détection, sans certification de compatibilité. Les dossiers partagés avec un lanceur et les installations déjà modifiées sont protégés.
+**FR** — Cliquez sur le nom du lanceur. Le programme cherche sur ce PC dans la configuration du compte Windows, les installations Americas (y compris les dossiers personnalisés et le mode portable détecté), les raccourcis reconnus du Bureau et du menu Démarrer et les applications connues de la session. Il ne lance aucun jeu. Le bouton **Americas** regroupe les moteurs trouvés par Americas.
 
-Americas lists detected runtimes. If several installations exist, check the path. Detection does not certify compatibility. Shared launcher folders and existing installations are protected.
+- Une seule installation utilisable est sélectionnée directement. Si plusieurs conviennent, choisissez une fois. Le choix reste local à ce bouton et à ce compte Windows.
+- **Maj + clic** sur un bouton permet de changer de copie. Si le fichier disparaît, la détection reprend. Si une copie choisie est bloquée, l’outil indique pourquoi avant toute installation.
+- Si rien n’est reconnu, utilisez **Parcourir**. Pour une installation portable d’Americas introuvable, créez un raccourci Bureau nommé AmericasLauncher vers AmericasLauncher.exe ou sélectionnez directement le .exe du jeu. VODKA RDNA utilise son fichier launcher-config.json.
+- La sélection ne modifie aucun fichier du jeu. Les dossiers partagés et les profils existants restent protégés.
+
+**EN** — Click the launcher name. Setup checks the current Windows account’s configuration, Americas installations (including custom folders and detected portable copies), recognized Desktop and Start menu shortcuts and known applications in the current session. No game is launched. The **Americas** button groups runtimes found through Americas.
+
+- Setup automatically selects the only usable installation. If several qualify, choose once. Your choice is saved locally per Windows account and per button.
+- **Shift + click** to choose a different installation. Missing files trigger a new search. If the selected installation is blocked, setup explains why before installation.
+- If detection fails, use **Browse**. To locate portable Americas, create a Desktop shortcut named AmericasLauncher pointing to AmericasLauncher.exe or select the game executable directly. VODKA RDNA uses launcher-config.json.
+- Selection does not change game files. Shared folders and existing profiles are protected.
 
 [Americas settings](https://github.com/isaac-btw/AmericasLauncher/blob/main/src/AmericasLauncher/Models/AppConfig.cs) · [Runner locations](https://github.com/isaac-btw/AmericasLauncher/blob/main/src/AmericasLauncher/Services/RunnerService.cs) · [ReVIctory](https://github.com/isaac-btw/AmericasLauncher/blob/main/src/AmericasLauncher/MainWindow.ReVIctory.cs)
 

@@ -2,6 +2,8 @@
 
 ## 1.3.0-preview.1 · 2026-12-19
 
+- Détection locale par bouton et par compte Windows. Sélection automatique, choix mémorisé en cas de doublon et nouvelle recherche si le fichier disparaît.
+- Per-user launcher discovery, automatic selection, saved choices for multiple copies and a fresh search when a file disappears.
 - Mode manuel expérimental pour jeux x64 DirectX 12 avec FSR FG ×2. Vérification des fichiers et restauration par dossier. Le shader reste réservé à VODKA RDNA.
 - Experimental manual setup for x64 DirectX 12 games with FSR FG ×2. Verify and restore per directory. The shader remains exclusive to VODKA RDNA.
 

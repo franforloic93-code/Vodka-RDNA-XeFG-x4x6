@@ -101,6 +101,7 @@ internal sealed class Fenetre : Form {
             string key=Launchers.Ids[i];
             var quick=ActionButton(source,Launchers.Names[i],10+146*(i%4),9+39*(i/4),140,34);
             quick.Name=key;quick.Font=new Font("Segoe UI",9,FontStyle.Bold);
+            Help(quick,"Détection automatique. Maj + clic pour changer d’installation.");
             quick.Click+=(s,e)=>Shortcut(key);shortcuts.Add(quick);
         }
         manual=ActionButton(source,"Parcourir…",448,48,140,34);
@@ -217,7 +218,7 @@ internal sealed class Fenetre : Form {
             var t=new Target(config,store);
             captions.Remove(folder);folder.Text=t.Manual?t.GameName+"   ·   "+t.Dir:t.Dir;hint.SetToolTip(folder,t.Dir+"\n"+t.Config);
             bool previous=new Engine(t,null).Last()!=null;
-            if(t.Manual)Status(previous?"COPIE DE SECOURS DISPONIBLE":"MODE MANUEL",previous?
+            if(t.Manual)Status(previous?"COPIE DE SECOURS DISPONIBLE":currentButton==""?"MODE MANUEL":"JEU DÉTECTÉ",previous?
                 "Vérifiez les fichiers ou restaurez la copie de ce dossier avant de réinstaller.":
                 "Fermez le jeu et le lanceur. Activez FSR FG ×2 dans leurs réglages. Le shader 39f0 et la correction à grande vitesse restent réservés à VODKA RDNA.",mint);
             else Status(previous?"COPIE DE SECOURS DISPONIBLE":"PRÊT À INSTALLER",previous?
@@ -238,15 +239,30 @@ internal sealed class Fenetre : Form {
     void Shortcut(string id){
         if(busy)return;
         try{
-            var candidates=new Launchers().Find(id);
+            bool reselect=(ModifierKeys&Keys.Shift)!=0;
+            var finder=new Launchers();
+            var candidates=finder.Choices(id,store,reselect);
             if(candidates.Count==0){
                 Status("DÉTECTION","Installation introuvable. Utilisez « Parcourir… » ou choisissez un autre lanceur.",copper);
-                Browse(id=="rdna",id);
+                Browse(id=="rdna",id,finder);
                 return;
             }
-            string path=candidates.Count==1?candidates[0]:Pick(candidates);
-            if(path!=null){config=path;currentButton=id;Detect();}
+            bool prompt=reselect||candidates.Count>1;
+            string path=prompt?Pick(candidates):candidates[0];
+            if(path==""){Browse(id=="rdna",id,finder);return;}
+            if(path!=null)SelectPath(path,id,prompt?finder:null);
         }catch(Exception ex){Status("DÉTECTION",ex.Message,copper);}
+    }
+    void SelectPath(string path,string id,Launchers finder){
+        if(id!=""&&!Launchers.Matches(id,path)){
+            MessageBox.Show(this,T("Ce fichier ne correspond pas au lanceur choisi. Utilisez le bouton Parcourir pour un autre jeu."),Text,
+                MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            Detect();return;
+        }
+        config=path;currentButton=id;Detect();
+        if(finder!=null && selected!=null && (!selected.Manual||manualReady||restore.Enabled) &&
+           !finder.Remember(id,path,store))
+            MessageBox.Show(this,T("Ce choix est actif mais n’a pas pu être mémorisé."),Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
     }
     string Pick(List<string> paths){
         using(var dialog=new Form()){
@@ -257,6 +273,8 @@ internal sealed class Fenetre : Form {
             var options=new ListBox{Bounds=new Rectangle(16,16,618,181),Font=Font,BackColor=card,
                 ForeColor=ink,HorizontalScrollbar=true,IntegralHeight=false};
             options.Items.AddRange(paths.ToArray());dialog.Controls.Add(options);
+            var browse=ActionButton(dialog,"Parcourir…",16,215,146,38);
+            browse.DialogResult=DialogResult.Retry;
             var accept=ActionButton(dialog,"Sélectionner",339,215,146,38,true);
             var cancel=ActionButton(dialog,"Annuler",492,215,142,38);
             accept.Enabled=false;
@@ -264,11 +282,12 @@ internal sealed class Fenetre : Form {
             options.DoubleClick+=(s,e)=>{if(accept.Enabled)dialog.DialogResult=DialogResult.OK;};
             accept.DialogResult=DialogResult.OK;cancel.DialogResult=DialogResult.Cancel;
             dialog.AcceptButton=accept;dialog.CancelButton=cancel;
-            captions.Remove(accept);captions.Remove(cancel);
-            return dialog.ShowDialog(this)==DialogResult.OK?options.SelectedItem as string:null;
+            captions.Remove(accept);captions.Remove(cancel);captions.Remove(browse);
+            var result=dialog.ShowDialog(this);
+            return result==DialogResult.Retry?"":result==DialogResult.OK?options.SelectedItem as string:null;
         }
     }
-    void Browse(bool rdna,string id=""){
+    void Browse(bool rdna,string id="",Launchers finder=null){
         using(var dialog=new OpenFileDialog()){
             dialog.Title=T(rdna?"Choisir le fichier launcher-config.json de Vodka RDNA":"Choisir une installation");
             dialog.Filter=T(rdna?"Configuration Vodka RDNA|launcher-config.json":"Jeu Windows x64|*.exe|Configuration Vodka RDNA|launcher-config.json");
@@ -276,8 +295,16 @@ internal sealed class Fenetre : Form {
             string start=rdna?Path.GetDirectoryName(Target.DefaultConfig):Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
             dialog.InitialDirectory=Directory.Exists(start)?start:Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             if(dialog.ShowDialog(this)==DialogResult.OK){
-                config=dialog.FileName;currentButton=Util.Same(Path.GetFileName(config),Target.AppKey)?"rdna":id;
-                Detect();
+                string file=dialog.FileName;
+                if(id==""){
+                    if(Util.Same(Path.GetFileName(file),Target.AppKey))id="rdna";
+                    else if(Launchers.Matches("revictory",file))id="revictory";
+                    else if(Launchers.Matches("vodka",file))id="vodka";
+                    // A plain larp.exe is ambiguous between CNF editions.
+                    if(id!="")finder=new Launchers(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                                                  Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
+                }
+                SelectPath(file,id,finder);
             }else if(selected!=null)Detect();
         }
     }

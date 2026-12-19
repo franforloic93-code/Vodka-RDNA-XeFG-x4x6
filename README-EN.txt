@@ -4,10 +4,13 @@ Installer 1.3.0-preview.1   •   Guide updated 19 December 2026   •   Communi
 LAUNCHER SELECTION
 
 1. Use an offline single-player game without anti-cheat, on Radeon with
-DirectX 12. Extract the full ZIP outside the game folder and run Vodka-RDNA-x4.exe.
-Click your launcher button. Americas lists detected runtimes. If several
-copies appear, select yours. Browse lets you select the game executable
-manually.
+DirectX 12. Enable FSR FG ×2 in your game or launcher, then close both.
+2. Extract the full ZIP outside the game folder. Run Vodka-RDNA-x4.exe
+and click the launcher name. Setup checks this PC's configuration and
+shortcuts. Americas lists detected runtimes. If several copies match,
+choose once per button and Windows account. Shift + click to change.
+A missing file triggers a fresh search. Browse remains available to
+select the game executable manually.
 3. Check the game name and the full path at confirmation. Tick the checkbox
 only if the conditions are met. Choose Install ×4. Setup checks the game's
 FidelityFX DX12 components and refuses existing profiles or conflicting
