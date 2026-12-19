@@ -15,6 +15,7 @@ internal sealed class ShaderFix {
     readonly string folder, cache;
     internal readonly string FileName;
     public ShaderFix(Target target) {
+        if(target.Manual)throw new IOException(ManualGame.Only);
         t=target;
         var paths=Util.Sub(Util.Read(Util.ReadText(t.Config)),"paths");
         if(!Util.Same(Util.Full(Util.Str(paths,"larpExe")),Path.Combine(t.Dir,"vodka.exe")))

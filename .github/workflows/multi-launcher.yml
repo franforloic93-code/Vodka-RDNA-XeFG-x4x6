@@ -1,0 +1,51 @@
+name: Multi-launcher Windows preview
+on:
+  push:
+    branches: [beta/multi-launcher]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: windows-2022
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Reuse the unchanged SHA-256 pinned VODKA-only helper and matching source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $url="https://github.com/franforloic93-code/Vodka-RDNA-XeFG-x4x6/releases/download/v1.2.0-beta.1"
+          $archive="Vodka-RDNA-XeFG-x4x6-v1.2.0-beta.1-FR-EN.zip"
+          $source="XeFG-1.2.0-beta.1-sources.zip"
+          Invoke-WebRequest "$url/$archive" -OutFile old.zip
+          if((Get-FileHash old.zip).Hash -ne "7dd1b8017e6b91c7028ed712f12c0b7d0c84caf884bfbb3f254a5960277f6b92") {throw 'Unexpected helper archive'}
+          Expand-Archive old.zip old
+          Copy-Item old/Shader39.exe .
+          New-Item dist -ItemType Directory | Out-Null
+          Invoke-WebRequest "$url/$source" -OutFile "dist/$source"
+          if((Get-FileHash "dist/$source").Hash -ne "d4178756a1373d993d7cc4ae5b8882ce79f7166b955c0e6d7ed7ef0c6831d23c") {throw 'Unexpected source archive'}
+      - name: Compile and run isolated tests
+        shell: cmd
+        run: |
+          call compiler.cmd || exit /b 1
+          call tests\check.cmd || exit /b 1
+      - name: Test full install, file verification and restore with pinned packages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $env:XE_TEST_PACKAGES=(New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\xe-packages").FullName
+          $urls=@('https://github.com/optiscaler/OptiScaler-nightly/releases/download/nightly-20261217/OptiScaler_v10.0.0-pre1_20261217_ce7aba6e.7z',
+                  'https://github.com/dashdogy/MFG-Unlocker/releases/download/v1.7.3/MFGUnlocker-v1.7.3.zip')
+          foreach($url in $urls){Invoke-WebRequest $url -OutFile (Join-Path $env:XE_TEST_PACKAGES (Split-Path $url -Leaf))}
+          .\ShaderTests.exe
+          if ($LASTEXITCODE -ne 0) {throw 'Integration test failed'}
+      - name: Package verified preview without any game data
+        run: python tools/package.py --preview
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: XeFG-Multi-Launcher-v1.3.0-preview.1-FR-EN
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30

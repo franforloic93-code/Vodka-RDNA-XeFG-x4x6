@@ -2,17 +2,18 @@
 from hashlib import sha256
 from pathlib import Path
 import subprocess
+import sys
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist"
 SRC = ROOT / "build" / "rdna"
-NAME = "Vodka-RDNA-XeFG-x4x6-v1.2.0-beta.1-FR-EN.zip"
+NAME = "Vodka-RDNA-XeFG-x4x6-v1.3.0-preview.1-FR-EN.zip"
 BIN = ("Vodka-RDNA-x4.exe", "Shader39.exe")
 GUIDES = ("README-EN.txt", "LIRE-MOI.txt")
-CODE = ("Setup.cs", "Interface.cs", "Language.cs", "ShaderFix.cs", "profil.ico",
+CODE = ("Setup.cs", "Interface.cs", "Language.cs", "ShaderFix.cs", "ManualGame.cs", "profil.ico",
         "compiler.cmd", "tools/build_shader.py", "tools/package.py", "tests/check.cmd",
-        "tests/ShaderTests.cs", "shader/NOTICE.md", "shader/shader39.rs")
+        "tests/ShaderTests.cs", "tests/ManualTests.cs", "shader/NOTICE.md", "shader/shader39.rs")
 
 
 def digest(path):
@@ -43,9 +44,22 @@ def main():
     if (ROOT / "Shader39.sha256").read_text().strip().lower() != digest(ROOT / BIN[1]):
         raise ValueError("Helper changed since setup compilation")
     files["SHA256.txt"] = "".join(f"{digest(ROOT / n)}  {n}\n" for n in BIN).encode()
-    files["shader/COPYING"] = (SRC / "LICENSE").read_bytes()
+    preview = sys.argv[1:] == ["--preview"]
+    license_file = ROOT / "old/shader/COPYING" if preview else SRC / "LICENSE"
+    files["shader/COPYING"] = license_file.read_bytes()
     pack(OUT / NAME, files)
     source = {f: (ROOT / f).read_bytes() for f in CODE}
+    if preview:
+        # The unchanged helper ships with its original, exact source archive.
+        old = OUT / "XeFG-1.2.0-beta.1-sources.zip"
+        if digest(old) != "d4178756a1373d993d7cc4ae5b8882ce79f7166b955c0e6d7ed7ef0c6831d23c":
+            raise ValueError("Missing or different helper source")
+        setup = OUT / "XeFG-1.3.0-preview.1-setup-sources.zip"
+        pack(setup, source)
+        sums = "".join(f"{digest(p)}  {p.name}\n" for p in (OUT / NAME, setup, old))
+        (OUT / "SHA256SUMS.txt").write_text(sums, encoding="ascii")
+        print(sums)
+        return
     # Include the exact patched translator and instrumentation crates.
     for crate in ["larp-shader", "larp-tracy"]:
         base = SRC / "crates" / crate
@@ -73,7 +87,7 @@ def main():
         if digest(archive) not in source["generator/Cargo.lock"].decode():
             raise ValueError("Dependency integrity check failed for "+file)
         source["generator/dependencies/"+file] = archive.read_bytes()
-    sources = OUT / "XeFG-1.2.0-beta.1-sources.zip"
+    sources = OUT / "XeFG-1.3.0-preview.1-sources.zip"
     pack(sources, source)
     sums = "".join(f"{digest(p)}  {p.name}\n" for p in (OUT / NAME, sources))
     (OUT / "SHA256SUMS.txt").write_text(sums, encoding="ascii")

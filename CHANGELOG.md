@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0-preview.1 · 2026-12-19
+
+- Mode manuel expérimental pour jeux x64 DirectX 12 avec FSR FG ×2. Vérification des fichiers et restauration par dossier. Le shader reste réservé à VODKA RDNA.
+- Experimental manual setup for x64 DirectX 12 games with FSR FG ×2. Verify and restore per directory. The shader remains exclusive to VODKA RDNA.
+
 ## 1.2.0-beta.1 · 2026-12-18
 
 - Optional offline generation and removal of the AMD 39f0 shader for RDNA 1.4.2-pre.3. This optional shader targets slowdowns on the Series X profile. See [release notes](release/v1.2.0-beta.1.md).

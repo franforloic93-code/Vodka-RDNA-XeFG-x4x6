@@ -1,4 +1,21 @@
-# Vodka RDNA · XeFG ×4 / ×6
+# XeFG ×4 / ×6 · Radeon DX12 · 1.3.0-preview.1
+
+**Version de test / Test build** · [Windows x64 · GitHub Actions](https://github.com/franforloic93-code/Vodka-RDNA-XeFG-x4x6/actions/workflows/multi-launcher.yml?query=branch%3Abeta%2Fmulti-launcher) · [Français](LIRE-MOI.txt) · [English](README-EN.txt)
+
+| Mode | Cible / Target | Fonctionnement / Behavior |
+| --- | --- | --- |
+| **VODKA RDNA** | launcher-config.json | Profil automatique et journal VODKA / Automatic profile and VODKA log |
+| **Autre lanceur / Other launcher** | Jeu x64 · Game .exe | Profil OptiScaler et restauration par dossier / Per-folder OptiScaler setup and restore |
+
+**FR** — Activez FSR FG ×2 dans le jeu ou le lanceur, puis fermez les deux. Cliquez sur **Autre lanceur**, sélectionnez le fichier .exe qui effectue le rendu et confirmez les conditions. Vérifiez le chemin avant l’installation. Le jeu garde ses réglages. Pour annuler, resélectionnez ce même fichier puis cliquez sur **Restaurer**.
+
+**EN** — Enable FSR FG ×2 in the game or launcher, then close both. Choose **Other launcher**, pick the actual game executable and confirm the requirements. Check the destination before installation. Game settings stay unchanged. Select the same file again to **Restore**.
+
+**Limites / Limits** · Windows x64, Radeon, DirectX 12, FSR FG ×2, solo hors ligne sans anti-triche / offline single-player without anti-cheat. Le shader 39f0 et la correction à grande vitesse restent réservés à VODKA RDNA. / Shader 39f0 and the high-speed setting are VODKA RDNA only. La détection des fichiers ne garantit pas la compatibilité. / File checks do not guarantee runtime compatibility.
+
+The manual check accepts a local x64 FidelityFX DX12 runtime (combined DLL or loader + frame generation + upscaler) in the game directory or [common subfolders](ManualGame.cs). It does not check the launcher’s logs or promise ×6. Keep the installer outside the game folder. Avoid any title using anti-cheat even if it is not detected.
+
+## VODKA RDNA · Versions précédentes / Earlier versions
 
 | En jeu · In game | Français | English |
 | --- | --- | --- |

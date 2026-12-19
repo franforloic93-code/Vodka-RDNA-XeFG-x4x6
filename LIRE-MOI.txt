@@ -1,5 +1,32 @@
-﻿VODKA RDNA    /    OPTISCALER + XeFG ×4 / ×6
-Installateur 1.2.0-beta.1   •   Guide du 18 décembre 2026   •   Projet communautaire
+﻿RADEON DX12    /    OPTISCALER + XeFG ×4 / ×6
+Installateur 1.3.0-preview.1   •   Guide du 19 décembre 2026   •   Projet communautaire
+
+MODE MANUEL · AUTRE LANCEUR
+
+1. Vérifiez que le jeu est en solo hors ligne, sans anti-triche, en DirectX
+12 sur Radeon. Activez FSR Frame Generation ×2 dans les réglages du jeu ou
+du lanceur. Fermez les deux.
+2. Extrayez le ZIP complet hors du jeu et ouvrez Vodka-RDNA-x4.exe. Cliquez
+sur « Autre lanceur ». Choisissez le .exe x64 qui produit les images, même
+si vous démarrez habituellement depuis un autre logiciel.
+3. Vérifiez le nom du jeu et le chemin affiché à la confirmation. Cochez la
+case seulement si les conditions sont remplies. Choisissez « Installer le ×4
+». L’outil vérifie les composants FidelityFX DX12 du jeu et refuse un profil
+ou un module en conflit.
+4. Redémarrez comme d’habitude. Inser ouvre OptiScaler. Vérifiez la sortie
+XeFG. Le ×6 est facultatif si disponible. Page ↑ affiche les FPS.
+5. Pour vérifier ou annuler, sélectionnez à nouveau le même .exe. « Vérifier
+» contrôle les fichiers sur disque. Un seul profil par dossier. Fermez le
+jeu et son lanceur avant de cliquer sur « Restaurer ».
+
+Le mode manuel laisse le .exe, les sauvegardes, les réglages du jeu et du
+lanceur intacts. Le shader 39f0, le réglage à grande vitesse et la lecture
+du journal du lanceur restent propres à VODKA RDNA. Le contrôle automatique
+ne peut pas garantir la compatibilité en jeu ni détecter toutes les
+protections.
+
+Pour VODKA RDNA, choisissez plutôt le fichier launcher-config.json avec le
+bouton VODKA RDNA. Les instructions propres à cette version suivent.
 
 RACCOURCIS EN JEU
 
@@ -94,8 +121,8 @@ Page ↓       Changer les statistiques affichées
 • Profil expérimental pour Vodka RDNA, DirectX 12 et Radeon sous Windows x64.
   Il faut .NET Framework 4.8, un dossier accessible en écriture et une connexion
   à GitHub pour télécharger environ 78 Mo, sauf avec les deux archives locales.
-• Aucune version du jeu ou du lanceur n’est incluse. Ce profil concerne
-  uniquement Vodka RDNA. Les versions NVIDIA et Americas sont exclues.
+• Aucune version du jeu ou du lanceur n’est incluse. Le mode manuel est
+  expérimental. Aucun autre lanceur n’est certifié pour le moment.
 • L’utilitaire n’est pas signé. Windows peut afficher un avertissement.
   Gardez les protections de Windows actives. En cas de doute, vérifiez le
   code publié sur GitHub ou faites-le vérifier avant d’exécuter le programme.

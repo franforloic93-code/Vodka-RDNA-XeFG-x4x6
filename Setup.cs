@@ -1,4 +1,4 @@
-// Setup indépendant pour Vodka RDNA. C# 5, .NET Framework 4.8, Windows x64.
+// Profils VODKA RDNA et jeux DX12 compatibles. C# 5, .NET Framework 4.8, Windows x64.
 using System;
 using System.IO;
 using System.Linq;
@@ -19,9 +19,9 @@ using System.Reflection;
 using Map = System.Collections.Generic.Dictionary<string,object>;
 using Pairs = System.Collections.Generic.Dictionary<string,string>;
 
-[assembly: AssemblyTitle("Vodka RDNA | Profil XeFG x4/x6")]
-[assembly: AssemblyDescription("Installation et restauration du profil OptiScaler pour Vodka RDNA")]
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyTitle("XeFG x4/x6 | Radeon DX12")]
+[assembly: AssemblyDescription("Installation et restauration du profil OptiScaler pour VODKA RDNA et jeux DX12 compatibles")]
+[assembly: AssemblyVersion("1.3.0.0")]
 
 namespace ProfilRadeon {
 internal sealed class Package {
@@ -267,11 +267,23 @@ internal sealed class Ini {
     public override string ToString(){return String.Join(nl,lines)+(finalNl&&lines.Count>0?nl:"");}
 }
 internal sealed class Target {
+    // Config is a launcher JSON in RDNA mode and the game EXE in manual mode.
     public readonly string Config, Dir, Settings, Backup, Log;
+    public readonly bool Manual;
+    public string GameName {get{return Manual ? Path.GetFileName(Config) : "vodka.exe";}}
+    public void RequireClosed(){if(Manual)ManualGame.CheckClosed(Config);else CheckClosed();}
     public const string AppKey="launcher-config.json", GameKey="settings.ini", Pause="LARP_FG_PAUSE_SPEED";
     public static string DefaultConfig {get {return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),@"app.vglalala.vodka-rdna\launcher-config.json");}}
     public Target(string cfg,string store) {
         Config=Util.Full(cfg);
+        Manual=Util.Same(Path.GetExtension(Config),".exe");
+        if(Manual) {
+            ManualGame.Validate(Config);
+            Dir=Path.GetDirectoryName(Config);
+            Settings=Log="";
+            Backup=Path.Combine(store,"game-"+Util.Digest(Util.Utf.GetBytes(Dir.ToUpperInvariant())).Substring(0,24));
+            Util.Safe(Backup);return;
+        }
         if(!Util.Same(Path.GetFileName(Config),AppKey)||!File.Exists(Config))
             throw new IOException("Ouvrez Vodka RDNA une première fois, configurez le jeu puis fermez le lanceur. Sélectionnez son launcher-config.json si nécessaire.");
         Util.Safe(Config);
@@ -296,6 +308,10 @@ internal sealed class Target {
         Util.Safe(Backup);
     }
     public string Resolve(string key) {
+        if(Manual) {
+            if(!Package.Files.Keys.Contains(key,StringComparer.Ordinal))throw new IOException(ManualGame.Only);
+            return Path.Combine(Dir,key);
+        }
         if(key==AppKey)return Config;
         if(key==GameKey)return Settings;
         if(!Package.Files.ContainsKey(key)&&!Package.Legacy.ContainsKey(key))throw new IOException("Entrée de sauvegarde inconnue.");
@@ -310,8 +326,9 @@ internal sealed class Target {
     }
     public bool Legacy {get {return Util.Hash(Resolve(Package.Main))==Package.Legacy[Package.Main];}}
     public void Preflight() {
-        CheckClosed();
-        foreach(string n in new[]{"amd_fidelityfx_loader_dx12.dll","amd_fidelityfx_framegeneration_dx12.dll","amd_fidelityfx_upscaler_dx12.dll"}) {
+        RequireClosed();
+        if(Manual)ManualGame.CheckInstall(this);
+        else foreach(string n in new[]{"amd_fidelityfx_loader_dx12.dll","amd_fidelityfx_framegeneration_dx12.dll","amd_fidelityfx_upscaler_dx12.dll"}) {
             if(!File.Exists(Path.Combine(Dir,@"fsr\"+n)))throw new IOException("FSR manque dans Vodka RDNA. Dans Composants, installez AMD FidelityFX puis quittez Vodka.");
         }
         foreach(string n in new[]{"OptiScaler.dll","OptiScaler.asi","winmm.dll","version.dll","dbghelp.dll","wininet.dll","winhttp.dll","d3d12.dll","MFGUnlocker.asi","MFGUnlocker.dll","nvngx.dll","nvapi64.dll"}) {
@@ -342,6 +359,7 @@ internal sealed class Target {
             if(!Package.Files.ContainsKey(k)&&!legacy)continue;
             throw new IOException("Conflit avec un fichier différent. Il ne sera pas remplacé.\n"+path);
         }
+        if(Manual)return;
         var launch=Util.Sub(Util.Read(Util.ReadText(Config)),"launch");
         var env=Util.Sub(launch,"customEnv",true);
         foreach(var x in env) if(!String.IsNullOrEmpty(Convert.ToString(x.Value)) &&
@@ -360,10 +378,19 @@ internal sealed class Target {
         {"XeFG.InterpolationCount","3"},{"XeFG.DynamicMFG","false"},{"Spoofing.Dxgi","false"},{"Plugins.LoadAsiPlugins","true"},
         {"ProcessFilter.TargetProcessName","vodka.exe"}
     };
-    public static string Profile(string from,bool opti) {
+    public Pairs OptiSettings() {
+        var settings=new Pairs(OptiKeys);
+        settings["ProcessFilter.TargetProcessName"]=GameName;
+        return settings;
+    }
+    public string OptiProfile(string from) {
         var ini=new Ini(from);
-        if(opti)foreach(var x in OptiKeys){var pair=x.Key.Split('.');ini.Set(pair[0],pair[1],x.Value);}
-        else foreach(var x in Picture)ini.Set("picture",x.Key,x.Value);
+        foreach(var x in OptiSettings()){var pair=x.Key.Split('.');ini.Set(pair[0],pair[1],x.Value);}
+        return ini.ToString();
+    }
+    public static string PictureProfile(string from) {
+        var ini=new Ini(from);
+        foreach(var x in Picture)ini.Set("picture",x.Key,x.Value);
         return ini.ToString();
     }
     public static string Launcher(string before,bool noPause) {
@@ -416,9 +443,11 @@ internal sealed class Engine {
     sealed class Change {
         public string Key, Old, New, Source;
     }
-    void Add(List<Change> list,string key,string src){
+    void Add(List<Change> list,string key,string src,bool newOnly=false){
         string path=t.Resolve(key);Util.Safe(path);
         string before=Util.Hash(path),after=src==null?"-":Util.Hash(src);
+        if(newOnly && before!="-")
+            throw new IOException(ManualGame.Conflict);
         if(src!=null && after=="-")throw new IOException("Fichier manquant · "+key);
         if(!Known(key,before)||!Known(key,after))throw new IOException("Un autre logiciel a modifié "+key);
         if(before!=after)list.Add(new Change{Key=key,Source=src,Old=before,New=after});
@@ -427,7 +456,7 @@ internal sealed class Engine {
         string p=Util.Output(root,key);Util.Write(p,text);return p;
     }
     void Apply(List<Change> list,string backup,Action publish) {
-        Target.CheckClosed();
+        t.RequireClosed();
         foreach(var c in list) {
             string target=t.Resolve(c.Key);
             if(Util.Hash(target)!=c.Old)throw new IOException("Le fichier a changé · "+c.Key);
@@ -437,7 +466,7 @@ internal sealed class Engine {
                 if(Util.Hash(p)!=c.Old)throw new IOException("Échec de la copie de secours · "+c.Key);
             }
         }
-        Target.CheckClosed();
+        t.RequireClosed();
         List<Change> done=new List<Change>();
         try {
             foreach(var c in list) {
@@ -463,7 +492,9 @@ internal sealed class Engine {
 #if TEST
     public static int FaultAfter=-1;
 #endif
-    public string Install(bool noPause,string beside) {
+    public string Install(bool noPause,string beside,bool confirmedManual=false) {
+        if(t.Manual && !confirmedManual)throw new IOException(ManualGame.Confirm);
+        if(t.Manual)noPause=false;
         say("Vérification du profil, de FSR et des modules présents…");t.Preflight();
         string tmp=Path.GetTempPath(),work=Path.Combine(tmp,"RDNA-X4-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(work);
@@ -483,10 +514,12 @@ internal sealed class Engine {
                 if(kv.Key!=Package.Ini && kv.Key!=Package.Main)Add(list,kv.Key,Path.Combine(extracted,kv.Key));
             }
             string draft=Path.Combine(work,"profil");
-            Add(list,Package.Ini,WriteIn(draft,Package.Ini,Target.Profile(ini,true)));
-            Add(list,Target.GameKey,WriteIn(draft,Target.GameKey,Target.Profile(Util.ReadText(t.Settings),false)));
-            string initial=Util.ReadText(t.Config),final=Target.Launcher(initial,noPause);
-            if(initial!=final)Add(list,Target.AppKey,WriteIn(draft,Target.AppKey,final));
+            Add(list,Package.Ini,WriteIn(draft,Package.Ini,t.OptiProfile(ini)),t.Manual);
+            if(!t.Manual) {
+                Add(list,Target.GameKey,WriteIn(draft,Target.GameKey,Target.PictureProfile(Util.ReadText(t.Settings))));
+                string initial=Util.ReadText(t.Config),final=Target.Launcher(initial,noPause);
+                if(initial!=final)Add(list,Target.AppKey,WriteIn(draft,Target.AppKey,final));
+            }
             Add(list,Package.Main,Path.Combine(extracted,Package.Main));
             if(list.Count==0)return "Tout est déjà en place. Aucun fichier modifié.";
             string folder=Path.Combine(t.Backup,DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-ffff", CultureInfo.InvariantCulture));
@@ -505,17 +538,18 @@ internal sealed class Engine {
             Apply(list,Path.Combine(folder,"avant"),delegate{
                 File.Move(pending,Path.Combine(folder,"actif.json"));
             });
+            if(t.Manual)return ManualGame.Installed;
             return "Installation terminée. Lancez une partie avec Vodka RDNA, puis revenez sur « Vérifier ». En jeu, Inser ouvre OptiScaler et Page ↑ affiche les FPS.";
         }finally{Util.CleanTemp(work,tmp);}
     }
     public string Restore() {
-        Target.CheckClosed();string folder=Last();
+        t.RequireClosed();string folder=Last();
         if(folder==null)throw new IOException("Aucune installation à restaurer pour ce profil.");
         Util.Safe(folder);
         string manifest=Path.Combine(folder,"actif.json");
         var meta=Util.Read(Util.ReadText(manifest));
         if(!Util.Same(t.Config,Util.Str(meta,"config"))||!Util.Same(t.Dir,Util.Str(meta,"exeDir"))||!Util.Same(t.Settings,Util.Str(meta,"settings")))
-            throw new IOException("Le chemin de Vodka a changé depuis cette sauvegarde.");
+            throw new IOException(t.Manual?ManualGame.Wrong:"Le chemin de Vodka a changé depuis cette sauvegarde.");
         Map before=Util.Sub(meta,"before"), after=Util.Sub(meta,"after");
         string work=Path.Combine(folder,"r-"+Guid.NewGuid().ToString("N").Substring(0,8));
         var list=new List<Change>();
@@ -548,6 +582,7 @@ internal sealed class Engine {
         return "Profil précédent restauré. Les copies de secours restent disponibles. Les journaux, les caches et les sauvegardes de jeu sont conservés.";
     }
     public string Verify() {
+        if(t.Manual)return ManualGame.Verify(t);
         say("Contrôle des fichiers et du dernier lancement de Vodka…");
         var checks=new List<string>();
         foreach(var f in Package.Files)if(f.Key!=Package.Ini && Util.Hash(t.Resolve(f.Key))!=f.Value)checks.Add(f.Key);

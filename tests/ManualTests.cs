@@ -1,0 +1,94 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Windows.Forms;
+using ProfilRadeon;
+
+internal static class ManualTests {
+    static int checks;
+    static void Check(bool value,string label) {
+        if(!value)throw new Exception("FAILED "+label);
+        Console.WriteLine("OK "+label);checks++;
+    }
+    static void Refuses(Action f,string text) {
+        try{f();}catch(IOException e){if(e.Message.Contains(text)){Check(true,"blocked: "+text);return;}throw;}
+        throw new Exception("Should refuse: "+text);
+    }
+    // A header fixture for the format check. Nothing under the test game is run.
+    static void Header(string path,bool dll) {
+        using(var s=File.Create(path))
+        using(var w=new BinaryWriter(s)){
+            s.SetLength(512);w.Write((ushort)0x5a4d);s.Position=60;w.Write(128);
+            s.Position=128;w.Write(0x4550);w.Write((ushort)0x8664);w.Write((ushort)2);
+            s.Position=148;w.Write((ushort)240);w.Write((ushort)(dll?0x2022:0x22));w.Write((ushort)0x20b);
+        }
+    }
+    public static void Run(string root,Language lang){
+        string store=Path.Combine(root,"save"),dir=Path.Combine(root,"other"),other=Path.Combine(root,"more");
+        Directory.CreateDirectory(dir);Directory.CreateDirectory(other);
+        string name="Sample Render-64.exe",game=Path.Combine(dir,name),alt=Path.Combine(dir,"Game2.exe");
+        string settings=Path.Combine(dir,"settings.ini"),json=Path.Combine(dir,Target.AppKey);
+        File.WriteAllText(json,"untouched json");File.WriteAllText(settings,"untouched ini");
+        File.WriteAllText(game,"not pe");Refuses(()=>new Target(game,store),ManualGame.InvalidExe);
+        Header(game,true);Refuses(()=>new Target(game,store),ManualGame.InvalidExe);
+        Header(game,false);Header(alt,false);
+        string launcher=Path.Combine(dir,"other-Launcher.exe");Header(launcher,false);
+        Refuses(()=>new Target(launcher,store),ManualGame.InvalidExe);
+        var t=new Target(game,store);
+        string second=Path.Combine(other,name);Header(second,false);
+        var g2=new Target(second,store);
+        Check(t.Manual&&t.Settings==""&&t.Log==""&&t.GameName==name,"independent target");
+        Check(t.Backup!=g2.Backup && t.Backup==new Target(alt,store).Backup,"one owner per directory");
+        Refuses(()=>t.Resolve(Target.AppKey),ManualGame.Only);
+        Refuses(()=>t.Resolve(Target.GameKey),ManualGame.Only);
+        Refuses(()=>t.Resolve(@"..\other.ini"),ManualGame.Only);
+        Refuses(()=>new ShaderFix(t),ManualGame.Only);
+        string ini=t.OptiProfile("[ProcessFilter]\nTargetProcessName=vodka.exe\nKeep=yes\n");
+        var profile=new Ini(ini);
+        Check(profile.Get("ProcessFilter","TargetProcessName")==name && profile.Get("ProcessFilter","Keep")=="yes","game filter");
+        Check(profile.Get("FrameGen","FGOutput")=="xefg"&&profile.Get("XeFG","InterpolationCount")=="3"&&
+            Target.OptiKeys["ProcessFilter.TargetProcessName"]=="vodka.exe","fixed x4 and isolated settings");
+        var engine=new Engine(t,Console.WriteLine);
+        Refuses(()=>engine.Install(false,root),ManualGame.Confirm);
+        Refuses(()=>t.Preflight(),ManualGame.Missing);
+        string fsr=Directory.CreateDirectory(Path.Combine(dir,"fsr")).FullName;
+        foreach(string role in new[]{"loader","framegeneration","upscaler"})
+            Header(Path.Combine(fsr,"amd_fidelityfx_"+role+"_dx12.dll"),true);
+        Header(Path.Combine(other,"amd_fidelityfx_dx12.dll"),true);
+        t.Preflight();g2.Preflight();
+        Check(engine.Verify()==ManualGame.Incomplete,"missing profile not reported active");
+        string protectedDir=Path.Combine(dir,"BattlEye");
+        Directory.CreateDirectory(protectedDir);Refuses(()=>t.Preflight(),ManualGame.Offline);Directory.Delete(protectedDir);
+        string proxy=t.Resolve(Package.Main);
+        File.WriteAllText(proxy,"different");Refuses(()=>t.Preflight(),ManualGame.Conflict);
+        Check(File.ReadAllText(proxy)=="different","existing module kept");File.Delete(proxy);
+        Check(lang.T(ManualGame.Only)=="VODKA RDNA only.","localized manual messages");
+        using(var form=new Fenetre(game,store,lang)){
+            var box=(CheckBox)form.Controls.Find("offlineFsr",true).Single();
+            var install=form.Controls.Find("install",true).Single();
+            Check(!install.Enabled&&!form.Controls.Find("shaderAdd",true).Single().Enabled&&
+                !form.Controls.Find("shaderRemove",true).Single().Enabled,"manual UI protection");
+            box.Checked=true;Check(install.Enabled,"manual opt-in");
+        }
+        // Optional integration test with real archives, never loaded as libraries.
+        string packages=Environment.GetEnvironmentVariable("XE_TEST_PACKAGES");
+        if(!String.IsNullOrEmpty(packages)){
+            Engine.FaultAfter=3;
+            try{Refuses(()=>engine.Install(false,packages,true),"Simulation");}
+            finally{Engine.FaultAfter=-1;}
+            Check(engine.Last()==null&&!File.Exists(proxy)&&Package.Files.Keys.All(k=>!File.Exists(t.Resolve(k))),"rollback after three changes");
+            Check(engine.Install(false,packages,true)==ManualGame.Installed,"install verified packages");
+            Check(engine.Verify()==ManualGame.Verified && engine.Last()!=null,"profile verified on disk");
+            Check(g2.Manual && new Engine(g2,null).Last()==null,"other directory unchanged");
+            Refuses(()=>new Engine(new Target(alt,store),Console.WriteLine).Restore(),ManualGame.Wrong);
+            Refuses(()=>t.Preflight(),ManualGame.Conflict);
+            string opt=t.Resolve(Package.Ini);
+            var custom=new Ini(Util.ReadText(opt));custom.Set("XeFG","InterpolationCount","5");Util.Write(opt,custom.ToString());
+            Check(engine.Verify()==ManualGame.Changed,"manual x6 not reported as fixed x4");
+            engine.Restore();
+            Check(engine.Last()==null&&Package.Files.Keys.All(k=>!File.Exists(t.Resolve(k))),"restore after changing multiplier");
+        }
+        Check(Util.ReadText(settings)=="untouched ini"&&Util.ReadText(json)=="untouched json"&&new FileInfo(game).Length==512,"game and launcher files intact");
+        Console.WriteLine("PASS manual "+checks);
+    }
+}

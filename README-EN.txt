@@ -1,5 +1,31 @@
-﻿VODKA RDNA    /    OPTISCALER + XeFG ×4 / ×6
-Installer 1.2.0-beta.1   •   Guide updated 18 December 2026   •   Community project
+﻿RADEON DX12    /    OPTISCALER + XeFG ×4 / ×6
+Installer 1.3.0-preview.1   •   Guide updated 19 December 2026   •   Community project
+
+MANUAL MODE · OTHER LAUNCHER
+
+1. Use an offline single-player game without anti-cheat, on Radeon with
+DirectX 12. Set FSR Frame Generation to ×2 in the game or launcher, then
+close both.
+2. Extract the full ZIP outside the game folder. Run Vodka-RDNA-x4.exe and
+click Other launcher. Select the x64 .exe that renders the game, even if you
+normally start it through a different program.
+3. Check the game name and the full path at confirmation. Tick the checkbox
+only if the conditions are met. Choose Install ×4. Setup checks the game's
+FidelityFX DX12 components and refuses existing profiles or conflicting
+modules.
+4. Launch as usual. Press Insert to open OptiScaler and confirm XeFG output.
+Select ×6 if available. Page Up toggles the FPS counter.
+5. To verify or undo the install, select the same .exe again. Verify checks
+the files on disk. Use one profile per folder. Close the game and its
+launcher before clicking Restore.
+
+Manual mode preserves the .exe, saved games, launcher and game settings.
+Shader 39f0, the high-speed setting and launcher log checks are specific to
+VODKA RDNA. The checks cannot guarantee in-game compatibility or detect all
+protections.
+
+For VODKA RDNA, select launcher-config.json with the VODKA RDNA button. The
+following instructions cover this mode.
 
 IN-GAME SHORTCUTS
 
@@ -92,8 +118,8 @@ BEFORE YOU INSTALL
   64-bit Windows. It needs .NET Framework 4.8, a writable installation folder
   and internet access to download about 78 MB from GitHub unless you provide
   the two original archives locally.
-• The game and launcher are not included. Only Vodka RDNA is supported.
-  This tool excludes the NVIDIA and Americas versions.
+• The game and launcher are not included. Manual mode is experimental.
+  No other launcher has been certified yet.
 • This tool is unsigned. Windows may display a warning. Keep Windows security
   features enabled. If unsure, review the source on GitHub or ask someone you
   trust to check it before running the program.

@@ -50,7 +50,9 @@ internal sealed class Fenetre : Form {
     }
     string config;
     readonly Label folder,info,state,gpu;
-    readonly Button install,check,restore,select,addShader,removeShader;
+    readonly Button install,check,restore,select,manual,addShader,removeShader;
+    readonly Label sourceLabel,imageMode,inputLabel,profileHint;
+    readonly CheckBox consent;
     readonly Label shaderStatus;
     readonly CheckBox pause;
     readonly Panel activity;
@@ -77,12 +79,12 @@ internal sealed class Fenetre : Form {
     public Fenetre(string cfg,string backupRoot,Language uiLanguage) {
         config=cfg;store=backupRoot;language=uiLanguage;
         Font=new Font("Segoe UI",10);BackColor=bg;ForeColor=ink;AutoScaleMode=AutoScaleMode.None;
-        Caption(this,"Vodka RDNA   •   XeFG ×4 / ×6   •   1.2.0 bêta"); ClientSize=new Size(650,674);
+        Caption(this,"XeFG ×4 / ×6   •   Multi-lanceur   •   1.3.0 aperçu"); ClientSize=new Size(650,674);
         StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;
         MaximizeBox=false;DoubleBuffered=true;
         try{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);}catch{ShowIcon=false;}
         Box(this,0,0,650,4,mint);
-        Line(this,"VODKA  RDNA     /     AMD  RADEON     /     DX12",26,19,370,20,9,mint,true);
+        Line(this,"AMD  RADEON     /     DIRECTX  12     /     SOLO",26,19,370,20,9,mint,true);
         Line(this,"XeFG   ×4 / ×6",24,39,360,48,23,ink,true);
         french=ActionButton(this,"Français",422,20,100,34);
         english=ActionButton(this,"English",524,20,100,34);
@@ -92,16 +94,20 @@ internal sealed class Fenetre : Form {
         gpu=Line(this,"Profil expérimental",296,59,326,25,9.5f,muted);
         gpu.TextAlign=ContentAlignment.MiddleRight;
         var source=Box(this,26,101,598,73,card);
-        Line(source,"DOSSIER DE VODKA RDNA",15,10,420,22,8.5f,muted,true);
-        folder=Line(source,"",15,30,430,31,10,ink);
-        select=ActionButton(source,"Parcourir…",458,17,124,39);
+        sourceLabel=Line(source,"CIBLE DU PROFIL",15,8,288,21,8.5f,muted,true);
+        folder=Line(source,"",15,30,286,31,10,ink);
+        select=ActionButton(source,"VODKA RDNA",309,17,129,39);
+        manual=ActionButton(source,"Autre lanceur",446,17,137,39);
+        manual.Name="manualTarget";
+        Help(manual,"Choisir le fichier .exe du jeu compatible, pas celui du lanceur.");
+        manual.Click+=(s,e)=>Browse(true);
         Help(select,"Choisir le fichier launcher-config.json du lanceur RDNA.");
-        select.Click+=(s,e)=>Browse();
+        select.Click+=(s,e)=>Browse(false);
         var profile=Box(this,26,188,598,137,card);
         Line(profile,"IMAGE",15,9,180,22,8.5f,muted,true);
-        Line(profile,"ENTRÉE VODKA",226,9,164,22,8.5f,muted,true);
+        inputLabel=Line(profile,"ENTRÉE VODKA",226,9,164,22,8.5f,muted,true);
         Line(profile,"SORTIE OPTISCALER",409,9,178,22,8.5f,muted,true);
-        Line(profile,"FSR Ultra qualité",15,31,207,29,12,ink,true);
+        imageMode=Line(profile,"FSR Ultra qualité",15,31,207,29,12,ink,true);
         Line(profile,"FSR FG ×2",226,31,145,29,12,ink,true);
         Line(profile,"→",365,29,39,29,13,muted,true);
         Line(profile,"XeFG ×4 fixe",409,31,172,29,12,mint,true);
@@ -110,7 +116,11 @@ internal sealed class Fenetre : Form {
             Text="Garder la génération d’images active à grande vitesse",Font=new Font("Segoe UI",10,FontStyle.Bold)};
         profile.Controls.Add(pause);Caption(pause,pause.Text);
         Help(pause,"Coché = LARP_FG_PAUSE_SPEED à 0. Décoché = réglage actuel conservé.");
-        Line(profile,"Si des traînées réapparaissent, restaurez le profil puis décochez cette option.",33,103,558,24,9,muted);
+        consent=new CheckBox{Bounds=pause.Bounds,Checked=false,ForeColor=ink,BackColor=card,
+            Text="Solo hors ligne sans anti-triche et FSR FG ×2 activé",Font=pause.Font,Visible=false,Name="offlineFsr"};
+        profile.Controls.Add(consent);Caption(consent,consent.Text);
+        consent.CheckedChanged+=(s,e)=>{if(!busy)Buttons(false);};
+        profileHint=Line(profile,"Si des traînées réapparaissent, restaurez le profil puis décochez cette option.",33,103,558,24,9,muted);
         Line(this,"OptiScaler 10 préversion 1   +   MFG Unlocker 1.7.3",26,336,598,23,10,ink,true);
         Line(this,"GitHub  ·  78 Mo  ·  Contrôle SHA-256  ·  Copie de secours avant modification",26,359,598,23,9.5f,muted);
         install=ActionButton(this,"Installer le ×4",26,397,236,48,true);
@@ -118,6 +128,7 @@ internal sealed class Fenetre : Form {
         restore=ActionButton(this,"Restaurer",455,397,169,48);
         Help(check,"Vérifier les fichiers et le dernier lancement dans le journal de Vodka.");
         Help(restore,"Annuler la dernière installation faite par cet outil.");
+        install.Name="install";restore.Name="restore";check.Name="verify";
         install.Click+=(s,e)=>Run(0);
         check.Click+=(s,e)=>Run(1);
         restore.Click+=(s,e)=>Run(2);
@@ -126,6 +137,7 @@ internal sealed class Fenetre : Form {
         shaderStatus=Line(fix,"",15,36,285,25,10,ink);
         addShader=ActionButton(fix,"Ajouter le shader",300,16,165,44);
         removeShader=ActionButton(fix,"Retirer",475,16,108,44);
+        addShader.Name="shaderAdd";removeShader.Name="shaderRemove";
         addShader.Click+=(s,e)=>Run(3);
         removeShader.Click+=(s,e)=>Run(4);
         Help(addShader,"Générer le shader depuis le cache local sans modifier le profil ×4 ou ×6.");
@@ -163,7 +175,8 @@ internal sealed class Fenetre : Form {
         addShader.Enabled=removeShader.Enabled=false;
         if(!busy) {
             string status="Vérifiez le dossier RDNA";
-            if(selected!=null)try {
+            if(selected!=null && selected.Manual)status=ManualGame.Only;
+            if(selected!=null && !selected.Manual)try {
                 var shader=new ShaderFix(selected);
                 status=shader.State();
                 addShader.Enabled=status=="Non installé";
@@ -171,32 +184,46 @@ internal sealed class Fenetre : Form {
             } catch(IOException){} catch(UnauthorizedAccessException){}
             Caption(shaderStatus,status);
         }
-        french.Enabled=english.Enabled=select.Enabled=pause.Enabled=!busy;
-        install.Enabled=check.Enabled=!busy && selected!=null;
-        restore.Enabled=!busy&&selected!=null && new Engine(selected,null).Last()!=null;
+        french.Enabled=english.Enabled=select.Enabled=manual.Enabled=pause.Enabled=consent.Enabled=!busy;
+        check.Enabled=!busy && selected!=null;
+        restore.Enabled=check.Enabled && new Engine(selected,null).Last()!=null;
+        install.Enabled=check.Enabled && (!selected.Manual || (consent.Checked && !restore.Enabled));
     }
     void Detect(){
         selected=null;
+        bool other=Util.Same(Path.GetExtension(config),".exe");
+        pause.Visible=!other;consent.Visible=other;consent.Checked=false;
+        Caption(sourceLabel,other?"JEU SÉLECTIONNÉ  ·  MANUEL":"DOSSIER DE VODKA RDNA");
+        Caption(inputLabel,other?"ENTRÉE DU JEU":"ENTRÉE VODKA");
+        Caption(imageMode,other?"Réglages du jeu":"FSR Ultra qualité");
+        Caption(profileHint,other?"Inser ouvre OptiScaler. Page ↑ affiche les FPS. Le jeu garde ses réglages.":
+            "Si des traînées réapparaissent, restaurez le profil puis décochez cette option.");
+        Help(check,other?"Vérifier les fichiers et le profil OptiScaler sur disque.":
+            "Vérifier les fichiers et le dernier lancement dans le journal de Vodka.");
         try {
             var t=new Target(config,store);
-            captions.Remove(folder);folder.Text=t.Dir;hint.SetToolTip(folder,t.Dir+"\n"+t.Config);
+            captions.Remove(folder);folder.Text=t.Manual?t.GameName:t.Dir;hint.SetToolTip(folder,t.Dir+"\n"+t.Config);
             bool previous=new Engine(t,null).Last()!=null;
-            Status(previous?"COPIE DE SECOURS DISPONIBLE":"PRÊT À INSTALLER",previous?
+            if(t.Manual)Status(previous?"COPIE DE SECOURS DISPONIBLE":"MODE MANUEL",previous?
+                "Vérifiez les fichiers ou restaurez la copie de ce dossier avant de réinstaller.":
+                "Fermez le jeu et le lanceur. Activez FSR FG ×2 dans leurs réglages. Le shader 39f0 et la correction à grande vitesse restent réservés à VODKA RDNA.",mint);
+            else Status(previous?"COPIE DE SECOURS DISPONIBLE":"PRÊT À INSTALLER",previous?
                 "Après une partie, cliquez sur Vérifier pour contrôler le ×4. Restaurer annule la dernière installation de ce profil.":
                 "Fermez le jeu et le lanceur. Le profil est expérimental et peut provoquer des artefacts ou des plantages. Utilisez-le en mode solo hors ligne.",mint);
             selected=t;
         }catch(Exception ex) {
-            Caption(folder,"Profil RDNA à vérifier");hint.SetToolTip(folder,config);
-            Status("DÉTECTION",ex.Message,copper);
+            Caption(folder,other?"Jeu à vérifier":"Choisir une installation");hint.SetToolTip(folder,config);
+            Status("DÉTECTION",!other && !File.Exists(config)?
+                "VODKA RDNA ouvre launcher-config.json. Pour un autre lanceur, sélectionnez le fichier .exe du jeu avec « Autre lanceur ».":ex.Message,copper);
         }
         Buttons(false);
     }
-    void Browse(){
+    void Browse(bool other){
         using(var dialog=new OpenFileDialog()){
-            dialog.Title=T("Choisir le fichier launcher-config.json de Vodka RDNA");
-            dialog.Filter=T("Configuration Vodka RDNA|launcher-config.json");
-            dialog.FileName=Target.AppKey;dialog.RestoreDirectory=true;
-            string start=Path.GetDirectoryName(config);
+            dialog.Title=T(other?"Choisir le jeu DX12 qui effectue le rendu":"Choisir le fichier launcher-config.json de Vodka RDNA");
+            dialog.Filter=T(other?"Jeu Windows x64|*.exe":"Configuration Vodka RDNA|launcher-config.json");
+            dialog.FileName=other?"":Target.AppKey;dialog.RestoreDirectory=true;
+            string start=other?Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory):Path.GetDirectoryName(Target.DefaultConfig);
             dialog.InitialDirectory=Directory.Exists(start)?start:Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             if(dialog.ShowDialog(this)==DialogResult.OK){config=dialog.FileName;Detect();}
         }
@@ -234,11 +261,15 @@ internal sealed class Fenetre : Form {
             }
             if(action==2 && !Confirm("Restaurer le profil",T("Revenir à la configuration précédant la dernière installation ?\n\nLes fichiers ajoutés seront retirés et les fichiers remplacés seront restaurés. Les copies de secours seront conservées."),true))return;
             if(action==0){
-                string text=T("Installer les modules tiers OptiScaler et MFG Unlocker dans ce dossier ?\n\n")+current.Dir+
+                if(current.Manual&&!consent.Checked)throw new IOException(ManualGame.Confirm);
+                string text=current.Manual?
+                    T("Installer OptiScaler et MFG Unlocker pour ce jeu uniquement ?")+ "\n\n"+current.Config+"\n\n"+
+                    T("Ce mode expérimental ajoute les modules à côté du jeu. Il conserve les réglages du lanceur et du jeu. Une copie de secours permettra de restaurer les fichiers. Le ×6 dépend du jeu et du pilote."):
+                    T("Installer les modules tiers OptiScaler et MFG Unlocker dans ce dossier ?\n\n")+current.Dir+
                   T("\n\nLe profil règle l’image sur FSR Ultra qualité et utilise FSR ×2 pour alimenter XeFG ×4. Le module MFG de Vodka sera désactivé s’il est actif.")+
                   (pause.Checked?T(" La pause automatique à grande vitesse sera désactivée."):"")+
                   T("\n\nUne copie de secours sera créée avant les changements. L’outil ne lancera pas le jeu.");
-                if(!Confirm("Confirmer l’installation",text,false))return;
+                if(!Confirm("Confirmer l’installation",text,current.Manual))return;
             }
             if(action==3 || action==4) {
                 var fix=new ShaderFix(current);
@@ -253,10 +284,10 @@ internal sealed class Fenetre : Form {
                 return;
             }
             Buttons(true);Status("EN COURS","Préparation…",muted);
-            bool continuous=pause.Checked;
+            bool continuous=!current.Manual && pause.Checked,confirmed=consent.Checked;
             var engine=new Engine(current,Progress);
-            string result=await Task.Run(()=>action==0?engine.Install(continuous,AppDomain.CurrentDomain.BaseDirectory):action==1?engine.Verify():engine.Restore());
-            bool ok=action!=1 || result.Contains("×4 détecté");
+            string result=await Task.Run(()=>action==0?engine.Install(continuous,AppDomain.CurrentDomain.BaseDirectory,confirmed):action==1?engine.Verify():engine.Restore());
+            bool ok=action!=1 || result.Contains("×4 détecté") || result==ManualGame.Verified;
             Status(action==0?"INSTALLATION":action==2?"RESTAURATION":ok?"VÉRIFICATION":"À VÉRIFIER",result,ok?mint:copper);
         }catch(Exception ex) {
             string message=ex.Message;

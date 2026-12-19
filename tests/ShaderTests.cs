@@ -57,10 +57,11 @@ internal class ShaderTests {
             var language=new Language(root);language.Choose(true);
             Check(language.T("Ajouter le shader")=="Add shader","localization");
             using(var form=new Fenetre(cfg,Path.Combine(root,"backups"),language)) {
-                Check(form.Controls.Count>0 && form.Text.Contains("1.2.0"),"setup form");
+                Check(form.Controls.Count>0 && form.Text.Contains("1.3.0"),"setup form");
             }
             Check(before==Util.Hash(cfg)&&File.ReadAllText(app)=="fixture"&&!File.Exists(t.Settings),"profile untouched");
-            Console.WriteLine("PASS "+checks);
+            ManualTests.Run(root,language);
+            Console.WriteLine("PASS shader "+checks);
         } finally { Directory.Delete(root,true); }
     }
 }
