@@ -28,7 +28,10 @@ internal sealed class Launchers {
         return "";
     }
     static Map Json(string path){
-        try{return Util.Read(ReadSmall(path));}
+        var raw=ReadSmall(path);
+        if(String.IsNullOrWhiteSpace(raw))return new Map();
+        try{return Util.Read(raw);}
+        catch(InvalidDataException){}
         catch(ArgumentException){}catch(InvalidOperationException){}catch(IOException){}catch(FormatException){}
         return new Map();
     }

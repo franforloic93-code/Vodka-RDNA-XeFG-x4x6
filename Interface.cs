@@ -191,7 +191,8 @@ internal sealed class Fenetre : Form {
             } catch(IOException){} catch(UnauthorizedAccessException){}
             Caption(shaderStatus,status);
         }
-        foreach(Button b in shortcuts)b.Enabled=!busy;\n        french.Enabled=english.Enabled=manual.Enabled=pause.Enabled=consent.Enabled=!busy;
+        foreach(Button b in shortcuts)b.Enabled=!busy;
+        french.Enabled=english.Enabled=manual.Enabled=pause.Enabled=consent.Enabled=!busy;
         check.Enabled=!busy && selected!=null;
         restore.Enabled=check.Enabled && new Engine(selected,null).Last()!=null;
         install.Enabled=check.Enabled && (!selected.Manual || (manualReady && consent.Checked && !restore.Enabled));
