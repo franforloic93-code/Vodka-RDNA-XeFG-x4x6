@@ -5,15 +5,25 @@
 | Mode | Cible / Target | Fonctionnement / Behavior |
 | --- | --- | --- |
 | **VODKA RDNA** | launcher-config.json | Profil automatique et journal VODKA / Automatic profile and VODKA log |
-| **Autre lanceur / Other launcher** | Jeu x64 · Game .exe | Profil OptiScaler et restauration par dossier / Per-folder OptiScaler setup and restore |
+| **Raccourcis / Shortcuts** | Jeu x64 · Game .exe | Profil OptiScaler et restauration par dossier / Per-folder OptiScaler setup and restore |
 
-**FR** — Activez FSR FG ×2 dans le jeu ou le lanceur, puis fermez les deux. Cliquez sur **Autre lanceur**, sélectionnez le fichier .exe qui effectue le rendu et confirmez les conditions. Vérifiez le chemin avant l’installation. Le jeu garde ses réglages. Pour annuler, resélectionnez ce même fichier puis cliquez sur **Restaurer**.
+**FR** — Activez FSR FG ×2 dans le jeu ou le lanceur, puis fermez les deux. Cliquez sur le bouton de votre lanceur. Si plusieurs copies apparaissent, choisissez celle que vous utilisez. **Parcourir** permet de choisir le .exe du jeu manuellement. Vérifiez le chemin avant l’installation. Le jeu garde ses réglages. Pour annuler, resélectionnez ce même fichier puis cliquez sur **Restaurer**.
 
-**EN** — Enable FSR FG ×2 in the game or launcher, then close both. Choose **Other launcher**, pick the actual game executable and confirm the requirements. Check the destination before installation. Game settings stay unchanged. Select the same file again to **Restore**.
+**EN** — Enable FSR FG ×2 in the game or launcher, then close both. Click your launcher button. If several copies appear, select the one you use. **Browse** lets you select the actual game executable manually. Check the destination before installation. Game settings stay unchanged. Select the same file again to **Restore**.
 
 **Limites / Limits** · Windows x64, Radeon, DirectX 12, FSR FG ×2, solo hors ligne sans anti-triche / offline single-player without anti-cheat. Le shader 39f0 et la correction à grande vitesse restent réservés à VODKA RDNA. / Shader 39f0 and the high-speed setting are VODKA RDNA only. La détection des fichiers ne garantit pas la compatibilité. / File checks do not guarantee runtime compatibility.
 
 The manual check accepts a local x64 FidelityFX DX12 runtime (combined DLL or loader + frame generation + upscaler) in the game directory or [common subfolders](ManualGame.cs). It does not check the launcher’s logs or promise ×6. Keep the installer outside the game folder. Avoid any title using anti-cheat even if it is not detected.
+
+### Détection / Discovery
+
+**VODKA RDNA** · **VODKA** · **ReVIctory** · **Americas** · **CNF AMD** · **CNF Community** · **CNF Original** · **Parcourir / Browse**
+
+Americas regroupe les moteurs détectés. Choisissez le bon chemin si plusieurs installations existent. Un bouton indique une méthode de détection, sans certification de compatibilité. Les dossiers partagés avec un lanceur et les installations déjà modifiées sont protégés.
+
+Americas lists detected runtimes. If several installations exist, check the path. Detection does not certify compatibility. Shared launcher folders and existing installations are protected.
+
+[Americas settings](https://github.com/isaac-btw/AmericasLauncher/blob/main/src/AmericasLauncher/Models/AppConfig.cs) · [Runner locations](https://github.com/isaac-btw/AmericasLauncher/blob/main/src/AmericasLauncher/Services/RunnerService.cs) · [ReVIctory](https://github.com/isaac-btw/AmericasLauncher/blob/main/src/AmericasLauncher/MainWindow.ReVIctory.cs)
 
 ## VODKA RDNA · Versions précédentes / Earlier versions
 

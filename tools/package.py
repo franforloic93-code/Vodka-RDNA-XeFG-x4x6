@@ -11,7 +11,7 @@ SRC = ROOT / "build" / "rdna"
 NAME = "Vodka-RDNA-XeFG-x4x6-v1.3.0-preview.1-FR-EN.zip"
 BIN = ("Vodka-RDNA-x4.exe", "Shader39.exe")
 GUIDES = ("README-EN.txt", "LIRE-MOI.txt")
-CODE = ("Setup.cs", "Interface.cs", "Language.cs", "ShaderFix.cs", "ManualGame.cs", "profil.ico",
+CODE = ("Setup.cs", "Interface.cs", "Language.cs", "ShaderFix.cs", "ManualGame.cs", "Launchers.cs", "profil.ico",
         "compiler.cmd", "tools/build_shader.py", "tools/package.py", "tests/check.cmd",
         "tests/ShaderTests.cs", "tests/ManualTests.cs", "shader/NOTICE.md", "shader/shader39.rs")
 

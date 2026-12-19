@@ -1,14 +1,15 @@
 ﻿RADEON DX12    /    OPTISCALER + XeFG ×4 / ×6
 Installateur 1.3.0-preview.1   •   Guide du 19 décembre 2026   •   Projet communautaire
 
-MODE MANUEL · AUTRE LANCEUR
+SÉLECTION DU LANCEUR
 
 1. Vérifiez que le jeu est en solo hors ligne, sans anti-triche, en DirectX
 12 sur Radeon. Activez FSR Frame Generation ×2 dans les réglages du jeu ou
 du lanceur. Fermez les deux.
 2. Extrayez le ZIP complet hors du jeu et ouvrez Vodka-RDNA-x4.exe. Cliquez
-sur « Autre lanceur ». Choisissez le .exe x64 qui produit les images, même
-si vous démarrez habituellement depuis un autre logiciel.
+sur votre lanceur. Americas regroupe les moteurs détectés. Si plusieurs
+copies apparaissent, sélectionnez la bonne. « Parcourir… » reste disponible
+pour choisir le .exe qui effectue le rendu.
 3. Vérifiez le nom du jeu et le chemin affiché à la confirmation. Cochez la
 case seulement si les conditions sont remplies. Choisissez « Installer le ×4
 ». L’outil vérifie les composants FidelityFX DX12 du jeu et refuse un profil

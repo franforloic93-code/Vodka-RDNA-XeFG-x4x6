@@ -48,6 +48,28 @@ internal static class ManualTests {
         Check(profile.Get("ProcessFilter","TargetProcessName")==name && profile.Get("ProcessFilter","Keep")=="yes","game filter");
         Check(profile.Get("FrameGen","FGOutput")=="xefg"&&profile.Get("XeFG","InterpolationCount")=="3"&&
             Target.OptiKeys["ProcessFilter.TargetProcessName"]=="vodka.exe","fixed x4 and isolated settings");
+        // Layouts from AmericasLauncher. The discovery fixtures are isolated from the real AppData.
+        string local=Path.Combine(root,"Local"),am=Directory.CreateDirectory(Path.Combine(local,"AmericasLauncher")).FullName;
+        string rev=Directory.CreateDirectory(Path.Combine(am,@"sources\revictory\target\release")).FullName;
+        string revExe=Path.Combine(rev,"victory.exe");Header(revExe,false);
+        string lib=Directory.CreateDirectory(Path.Combine(am,@"sources\revictory\bin\fidelityfx-2.4.0")).FullName;
+        Header(Path.Combine(lib,"amd_fidelityfx_dx12.dll"),true);
+        new Target(revExe,store).Preflight();
+        string cnf=Directory.CreateDirectory(Path.Combine(local,@"CNF-Larp-AMD\bin")).FullName;
+        string cnfExe=Path.Combine(cnf,"larp.exe");Header(cnfExe,false);
+        string config=Path.Combine(am,"config.json");
+        var list=new Launchers(local,root);
+        Check(list.Find("revictory").Single()==revExe && list.Find("cnf-amd").Single()==cnfExe,"default locations and versioned FSR");
+        string user=Directory.CreateDirectory(Path.Combine(root,"personal")).FullName;
+        string copy=Path.Combine(user,"victory.exe");Header(copy,false);
+        File.WriteAllText(config,Util.Json(new {CnfCommunityFolder=Path.GetDirectoryName(cnf),ReVIctoryFolder=user,LauncherInstalledReVIctoryExe=copy}));
+        list=new Launchers(local,root);
+        Check(list.Find("revictory").Count==2 && list.Find("americas").Count==3,"distinct copies and deduplication");
+        Check(list.Find("cnf-community").Single()==cnfExe,"custom CNF location");
+        File.WriteAllText(config,"{malformed");
+        Check(new Launchers(local,root).Find("cnf-amd").Single()==cnfExe,"malformed launcher config ignored");
+        File.WriteAllText(Path.Combine(am,@"sources\revictory\.al-exe.txt"),@"..\..\victory.exe");
+        Check(new Launchers(local,root).Find("revictory").Count==0,"reject unsafe relative marker");
         var engine=new Engine(t,Console.WriteLine);
         Refuses(()=>engine.Install(false,root),ManualGame.Confirm);
         Refuses(()=>t.Preflight(),ManualGame.Missing);
@@ -64,6 +86,7 @@ internal static class ManualTests {
         Check(File.ReadAllText(proxy)=="different","existing module kept");File.Delete(proxy);
         Check(lang.T(ManualGame.Only)=="VODKA RDNA only.","localized manual messages");
         using(var form=new Fenetre(game,store,lang)){
+            Check(Launchers.Ids.All(k=>form.Controls.Find(k,true).Length==1) && form.Controls.Find("manualTarget",true).Length==1,"all shortcuts and browse visible");
             var box=(CheckBox)form.Controls.Find("offlineFsr",true).Single();
             var install=form.Controls.Find("install",true).Single();
             Check(!install.Enabled&&!form.Controls.Find("shaderAdd",true).Single().Enabled&&

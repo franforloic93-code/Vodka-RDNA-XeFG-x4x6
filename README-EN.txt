@@ -1,14 +1,13 @@
 ﻿RADEON DX12    /    OPTISCALER + XeFG ×4 / ×6
 Installer 1.3.0-preview.1   •   Guide updated 19 December 2026   •   Community project
 
-MANUAL MODE · OTHER LAUNCHER
+LAUNCHER SELECTION
 
 1. Use an offline single-player game without anti-cheat, on Radeon with
-DirectX 12. Set FSR Frame Generation to ×2 in the game or launcher, then
-close both.
-2. Extract the full ZIP outside the game folder. Run Vodka-RDNA-x4.exe and
-click Other launcher. Select the x64 .exe that renders the game, even if you
-normally start it through a different program.
+DirectX 12. Extract the full ZIP outside the game folder and run Vodka-RDNA-x4.exe.
+Click your launcher button. Americas lists detected runtimes. If several
+copies appear, select yours. Browse lets you select the game executable
+manually.
 3. Check the game name and the full path at confirmation. Tick the checkbox
 only if the conditions are met. Choose Install ×4. Setup checks the game's
 FidelityFX DX12 components and refuses existing profiles or conflicting

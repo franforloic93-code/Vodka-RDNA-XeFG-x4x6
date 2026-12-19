@@ -50,7 +50,10 @@ internal sealed class Fenetre : Form {
     }
     string config;
     readonly Label folder,info,state,gpu;
-    readonly Button install,check,restore,select,manual,addShader,removeShader;
+    readonly Button install,check,restore,manual,addShader,removeShader;
+    readonly List<Button> shortcuts=new List<Button>();
+    string currentButton;
+    bool manualReady;
     readonly Label sourceLabel,imageMode,inputLabel,profileHint;
     readonly CheckBox consent;
     readonly Label shaderStatus;
@@ -93,17 +96,22 @@ internal sealed class Fenetre : Form {
         english.Click+=(s,e)=>Choose(true);
         gpu=Line(this,"Profil expérimental",296,59,326,25,9.5f,muted);
         gpu.TextAlign=ContentAlignment.MiddleRight;
-        var source=Box(this,26,101,598,73,card);
-        sourceLabel=Line(source,"CIBLE DU PROFIL",15,8,288,21,8.5f,muted,true);
-        folder=Line(source,"",15,30,286,31,10,ink);
-        select=ActionButton(source,"VODKA RDNA",309,17,129,39);
-        manual=ActionButton(source,"Autre lanceur",446,17,137,39);
+        var source=Box(this,26,91,598,126,card);
+        for(int i=0;i<Launchers.Ids.Length;i++) {
+            string key=Launchers.Ids[i];
+            var quick=ActionButton(source,Launchers.Names[i],10+146*(i%4),9+39*(i/4),140,34);
+            quick.Name=key;quick.Font=new Font("Segoe UI",9,FontStyle.Bold);
+            quick.Click+=(s,e)=>Shortcut(key);shortcuts.Add(quick);
+        }
+        manual=ActionButton(source,"Parcourir…",448,48,140,34);
         manual.Name="manualTarget";
-        Help(manual,"Choisir le fichier .exe du jeu compatible, pas celui du lanceur.");
-        manual.Click+=(s,e)=>Browse(true);
-        Help(select,"Choisir le fichier launcher-config.json du lanceur RDNA.");
-        select.Click+=(s,e)=>Browse(false);
-        var profile=Box(this,26,188,598,137,card);
+        Help(manual,"Choisir le .exe du jeu ou le fichier launcher-config.json de VODKA RDNA.");
+        manual.Click+=(s,e)=>Browse(false);
+        sourceLabel=Line(source,"CIBLE DU PROFIL",12,88,157,27,8.5f,muted,true);
+        folder=Line(source,"",172,87,410,29,9.5f,ink);
+        folder.Click+=(s,e)=>{if(selected!=null)MessageBox.Show(this,selected.Config,Text);};
+        currentButton=Util.Same(config,Target.DefaultConfig)?"rdna":"";
+        var profile=Box(this,26,226,598,137,card);
         Line(profile,"IMAGE",15,9,180,22,8.5f,muted,true);
         inputLabel=Line(profile,"ENTRÉE VODKA",226,9,164,22,8.5f,muted,true);
         Line(profile,"SORTIE OPTISCALER",409,9,178,22,8.5f,muted,true);
@@ -121,8 +129,7 @@ internal sealed class Fenetre : Form {
         profile.Controls.Add(consent);Caption(consent,consent.Text);
         consent.CheckedChanged+=(s,e)=>{if(!busy)Buttons(false);};
         profileHint=Line(profile,"Si des traînées réapparaissent, restaurez le profil puis décochez cette option.",33,103,558,24,9,muted);
-        Line(this,"OptiScaler 10 préversion 1   +   MFG Unlocker 1.7.3",26,336,598,23,10,ink,true);
-        Line(this,"GitHub  ·  78 Mo  ·  Contrôle SHA-256  ·  Copie de secours avant modification",26,359,598,23,9.5f,muted);
+        Line(this,"OptiScaler 10  +  MFG Unlocker 1.7.3     ·     78 Mo     ·     SHA-256     ·     Sauvegarde",26,367,598,25,9.5f,muted);
         install=ActionButton(this,"Installer le ×4",26,397,236,48,true);
         check=ActionButton(this,"Vérifier",274,397,169,48);
         restore=ActionButton(this,"Restaurer",455,397,169,48);
@@ -184,16 +191,21 @@ internal sealed class Fenetre : Form {
             } catch(IOException){} catch(UnauthorizedAccessException){}
             Caption(shaderStatus,status);
         }
-        french.Enabled=english.Enabled=select.Enabled=manual.Enabled=pause.Enabled=consent.Enabled=!busy;
+        foreach(Button b in shortcuts)b.Enabled=!busy;\n        french.Enabled=english.Enabled=manual.Enabled=pause.Enabled=consent.Enabled=!busy;
         check.Enabled=!busy && selected!=null;
         restore.Enabled=check.Enabled && new Engine(selected,null).Last()!=null;
-        install.Enabled=check.Enabled && (!selected.Manual || (consent.Checked && !restore.Enabled));
+        install.Enabled=check.Enabled && (!selected.Manual || (manualReady && consent.Checked && !restore.Enabled));
     }
     void Detect(){
-        selected=null;
+        selected=null;manualReady=false;
+        foreach(Button b in shortcuts){
+            bool chosen=b.Name==currentButton;
+            b.BackColor=chosen?mint:button;b.ForeColor=chosen?bg:ink;
+            b.FlatAppearance.MouseOverBackColor=chosen?Color.FromArgb(156,248,222):Color.FromArgb(57,77,102);
+        }
         bool other=Util.Same(Path.GetExtension(config),".exe");
         pause.Visible=!other;consent.Visible=other;consent.Checked=false;
-        Caption(sourceLabel,other?"JEU SÉLECTIONNÉ  ·  MANUEL":"DOSSIER DE VODKA RDNA");
+        Caption(sourceLabel,other?"JEU SÉLECTIONNÉ":"VODKA RDNA");
         Caption(inputLabel,other?"ENTRÉE DU JEU":"ENTRÉE VODKA");
         Caption(imageMode,other?"Réglages du jeu":"FSR Ultra qualité");
         Caption(profileHint,other?"Inser ouvre OptiScaler. Page ↑ affiche les FPS. Le jeu garde ses réglages.":
@@ -202,7 +214,7 @@ internal sealed class Fenetre : Form {
             "Vérifier les fichiers et le dernier lancement dans le journal de Vodka.");
         try {
             var t=new Target(config,store);
-            captions.Remove(folder);folder.Text=t.Manual?t.GameName:t.Dir;hint.SetToolTip(folder,t.Dir+"\n"+t.Config);
+            captions.Remove(folder);folder.Text=t.Manual?t.GameName+"   ·   "+t.Dir:t.Dir;hint.SetToolTip(folder,t.Dir+"\n"+t.Config);
             bool previous=new Engine(t,null).Last()!=null;
             if(t.Manual)Status(previous?"COPIE DE SECOURS DISPONIBLE":"MODE MANUEL",previous?
                 "Vérifiez les fichiers ou restaurez la copie de ce dossier avant de réinstaller.":
@@ -211,21 +223,61 @@ internal sealed class Fenetre : Form {
                 "Après une partie, cliquez sur Vérifier pour contrôler le ×4. Restaurer annule la dernière installation de ce profil.":
                 "Fermez le jeu et le lanceur. Le profil est expérimental et peut provoquer des artefacts ou des plantages. Utilisez-le en mode solo hors ligne.",mint);
             selected=t;
+            if(t.Manual && !previous) {
+                try{t.Preflight();manualReady=true;}
+                catch(Exception ex){Status("À VÉRIFIER",ex.Message,copper);}
+            }
         }catch(Exception ex) {
             Caption(folder,other?"Jeu à vérifier":"Choisir une installation");hint.SetToolTip(folder,config);
             Status("DÉTECTION",!other && !File.Exists(config)?
-                "VODKA RDNA ouvre launcher-config.json. Pour un autre lanceur, sélectionnez le fichier .exe du jeu avec « Autre lanceur ».":ex.Message,copper);
+                "Choisissez un lanceur ci-dessus. Si le jeu reste introuvable, utilisez « Parcourir… » pour sélectionner son exécutable.":ex.Message,copper);
         }
         Buttons(false);
     }
-    void Browse(bool other){
+    void Shortcut(string id){
+        if(busy)return;
+        try{
+            var candidates=new Launchers().Find(id);
+            if(candidates.Count==0){
+                Status("DÉTECTION","Installation introuvable. Utilisez « Parcourir… » ou choisissez un autre lanceur.",copper);
+                Browse(id=="rdna",id);
+                return;
+            }
+            string path=candidates.Count==1?candidates[0]:Pick(candidates);
+            if(path!=null){config=path;currentButton=id;Detect();}
+        }catch(Exception ex){Status("DÉTECTION",ex.Message,copper);}
+    }
+    string Pick(List<string> paths){
+        using(var dialog=new Form()){
+            dialog.Text=T("Choisir une installation");
+            dialog.FormBorderStyle=FormBorderStyle.FixedDialog;dialog.ClientSize=new Size(650,270);
+            dialog.BackColor=bg;dialog.ForeColor=ink;dialog.MaximizeBox=dialog.MinimizeBox=false;
+            dialog.StartPosition=FormStartPosition.CenterParent;
+            var options=new ListBox{Bounds=new Rectangle(16,16,618,181),Font=Font,BackColor=card,
+                ForeColor=ink,HorizontalScrollbar=true,IntegralHeight=false};
+            options.Items.AddRange(paths.ToArray());dialog.Controls.Add(options);
+            var accept=ActionButton(dialog,"Sélectionner",339,215,146,38,true);
+            var cancel=ActionButton(dialog,"Annuler",492,215,142,38);
+            accept.Enabled=false;
+            options.SelectedIndexChanged+=(s,e)=>accept.Enabled=options.SelectedIndex>=0;
+            options.DoubleClick+=(s,e)=>{if(accept.Enabled)dialog.DialogResult=DialogResult.OK;};
+            accept.DialogResult=DialogResult.OK;cancel.DialogResult=DialogResult.Cancel;
+            dialog.AcceptButton=accept;dialog.CancelButton=cancel;
+            captions.Remove(accept);captions.Remove(cancel);
+            return dialog.ShowDialog(this)==DialogResult.OK?options.SelectedItem as string:null;
+        }
+    }
+    void Browse(bool rdna,string id=""){
         using(var dialog=new OpenFileDialog()){
-            dialog.Title=T(other?"Choisir le jeu DX12 qui effectue le rendu":"Choisir le fichier launcher-config.json de Vodka RDNA");
-            dialog.Filter=T(other?"Jeu Windows x64|*.exe":"Configuration Vodka RDNA|launcher-config.json");
-            dialog.FileName=other?"":Target.AppKey;dialog.RestoreDirectory=true;
-            string start=other?Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory):Path.GetDirectoryName(Target.DefaultConfig);
+            dialog.Title=T(rdna?"Choisir le fichier launcher-config.json de Vodka RDNA":"Choisir une installation");
+            dialog.Filter=T(rdna?"Configuration Vodka RDNA|launcher-config.json":"Jeu Windows x64|*.exe|Configuration Vodka RDNA|launcher-config.json");
+            dialog.FileName=rdna?Target.AppKey:"";dialog.RestoreDirectory=true;
+            string start=rdna?Path.GetDirectoryName(Target.DefaultConfig):Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
             dialog.InitialDirectory=Directory.Exists(start)?start:Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            if(dialog.ShowDialog(this)==DialogResult.OK){config=dialog.FileName;Detect();}
+            if(dialog.ShowDialog(this)==DialogResult.OK){
+                config=dialog.FileName;currentButton=Util.Same(Path.GetFileName(config),Target.AppKey)?"rdna":id;
+                Detect();
+            }else if(selected!=null)Detect();
         }
     }
     void Progress(string message) {
@@ -261,7 +313,7 @@ internal sealed class Fenetre : Form {
             }
             if(action==2 && !Confirm("Restaurer le profil",T("Revenir à la configuration précédant la dernière installation ?\n\nLes fichiers ajoutés seront retirés et les fichiers remplacés seront restaurés. Les copies de secours seront conservées."),true))return;
             if(action==0){
-                if(current.Manual&&!consent.Checked)throw new IOException(ManualGame.Confirm);
+                if(current.Manual&&(!manualReady||!consent.Checked))throw new IOException(ManualGame.Confirm);
                 string text=current.Manual?
                     T("Installer OptiScaler et MFG Unlocker pour ce jeu uniquement ?")+ "\n\n"+current.Config+"\n\n"+
                     T("Ce mode expérimental ajoute les modules à côté du jeu. Il conserve les réglages du lanceur et du jeu. Une copie de secours permettra de restaurer les fichiers. Le ×6 dépend du jeu et du pilote."):

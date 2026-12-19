@@ -345,7 +345,9 @@ internal sealed class Target {
             }
         }
         bool legacy=Legacy;
-        foreach(string k in Package.Files.Keys.Union(Package.Legacy.Keys)) {
+        IEnumerable<string> moduleKeys=Package.Files.Keys;
+        if(!Manual)moduleKeys=moduleKeys.Union(Package.Legacy.Keys);
+        foreach(string k in moduleKeys) {
             var path=Resolve(k);Util.Safe(path);
             if(Directory.Exists(path))throw new IOException("Un dossier occupe un emplacement requis.\n"+path);
             if(!File.Exists(path))continue;
