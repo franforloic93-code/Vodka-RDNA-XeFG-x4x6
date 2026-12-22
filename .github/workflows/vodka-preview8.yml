@@ -1,0 +1,44 @@
+name: Publish VODKA preview.8
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/vodka-preview8.yml']
+permissions: {}
+jobs:
+  publish:
+    if: github.repository == 'franforloic93-code/Vodka-RDNA-XeFG-x4x6' && github.event.before == '9688004bc4d11676b5bbb0dcf2b71a800cece670'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify tested artifacts without executing binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release/v1.3.0-preview.8
+          sha256sum --check SHA256SUMS.txt
+          echo '8d29e2ec0a45dce6a224ecbf1763db4171f6f97d6de288821136b4abc351c93d  XeFG-VODKA-RDNA-v1.3.0-preview.8-FR-EN.zip' | sha256sum -c
+          echo 'c850bfececbacd0b88ea330c02227a6d9c72583933691cbfa99963a94f84f6c6  XeFG-VODKA-RDNA-v1.3.0-preview.8-sources.zip' | sha256sum -c
+          unzip -t XeFG-VODKA-RDNA-v1.3.0-preview.8-FR-EN.zip
+          unzip -t XeFG-VODKA-RDNA-v1.3.0-preview.8-sources.zip
+          unzip -q XeFG-VODKA-RDNA-v1.3.0-preview.8-FR-EN.zip -d "$RUNNER_TEMP/preview8"
+          cd "$RUNNER_TEMP/preview8"
+          tr -d '\r' < SHA256.txt | sha256sum --check
+      - name: Publish prerelease and verify asset digests
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=v1.3.0-preview.8
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite." >&2
+            exit 1
+          fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title 'XeFG VODKA RDNA ×4 / ×6 · 1.3.0-preview.8' --notes-file release/v1.3.0-preview.8.md release/v1.3.0-preview.8/*.zip release/v1.3.0-preview.8/SHA256SUMS.txt
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isPrerelease,isDraft,tagName,assets,url

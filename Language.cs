@@ -29,44 +29,40 @@ internal sealed class Language {
         }catch(IOException){return false;}catch(UnauthorizedAccessException){return false;}
     }
     static readonly Dictionary<string,string> translations=new Dictionary<string,string>(StringComparer.Ordinal) {
-        {"Vodka RDNA   •   Installation du profil XeFG ×4","Vodka RDNA   •   XeFG ×4 setup"},
-        {"Vodka RDNA   •   XeFG ×4 / ×6   •   1.2.0 bêta","Vodka RDNA   •   XeFG ×4 / ×6   •   1.2.0 beta"},
-        {"SHADER AMD   ·   39F0   ·   BÊTA","AMD SHADER   ·   39F0   ·   BETA"},
-        {"Ajouter le shader","Add shader"},
-        {"Retirer","Remove"},
-        {"Générer le shader depuis le cache local sans modifier le profil ×4 ou ×6.","Build the shader from your local cache without changing your ×4 or ×6 profile."},
-        {"Sauvegarder et retirer uniquement le shader corrigé.","Back up and remove only the optimized shader."},
-        {"Vérifiez le dossier RDNA","Check the RDNA folder"},
-        {"Générer le shader AMD dans ce dossier à partir du cache local ?\n\nCe test cible un seul calcul. Il ne corrige pas la saturation de la mémoire vidéo en natif. Aucun réglage XeFG ne sera modifié.","Build the AMD shader in this folder from your local cache?\n\nThis test targets one compute shader. It cannot prevent VRAM exhaustion at native resolution. Your XeFG settings will stay unchanged."},
-        {"Sauvegarder et retirer ce shader ? Seul le fichier à l’empreinte vérifiée sera retiré, même si vous l’avez installé manuellement.","Back up and remove this shader? Only the verified file will be removed, including a matching file you installed manually."},
-        {"Shader AMD · 39f0","AMD shader · 39f0"},
-        {"Génération locale et vérification du shader…","Building and verifying the shader locally…"},
-        {"Sauvegarde du shader…","Backing up the shader…"},
-        {"Dossier de shaders absent","Shader folder missing"},
-        {"Non installé","Not installed"},
-        {"Présent · SHA-256 vérifié","Present · SHA-256 verified"},
-        {"Autre shader · protégé","Different shader · protected"},
-        {"Installez les shaders dans le lanceur RDNA avant de continuer.","Install the shaders in the RDNA launcher first."},
-        {"Le pack officiel gère déjà ce shader. Aucune modification.","The official pack already manages this shader. No changes made."},
-        {"Le shader généré est différent du shader validé. Installation annulée.","Generated shader differs from the verified shader. Installation cancelled."},
-        {"Échec du contrôle du shader installé.","Installed shader verification failed."},
-        {"Shader absent ou différent. Aucun fichier supprimé.","Shader missing or different. No files removed."},
-        {"Échec de la copie de secours du shader.","Shader backup failed."},
-        {"Shader retiré et sauvegardé. Le profil XeFG est inchangé.","Shader backed up and removed. Your XeFG profile is unchanged."},
-        {"Générateur manquant ou modifié. Extrayez le ZIP complet.","Missing or modified generator. Extract the entire ZIP."},
-        {"Cache absent. Jouez une partie, quittez le jeu et réessayez.","Cache missing. Play a session, exit the game and retry."},
-        {"Le générateur a dépassé le délai de trois minutes.","The generator exceeded the three-minute timeout."},
-        {"Shader introuvable. Jouez une partie, quittez le jeu et réessayez.","Shader not found. Play a session, exit the game and retry."},
-        {"Cache illisible ou incompatible. Aucune modification.","Unreadable or incompatible cache. No changes made."},
-        {"Échec de la génération du shader. Aucune modification.","Shader generation failed. No changes made."},
-        {"Le shader corrigé est déjà présent. SHA-256 vérifié.","Optimized shader already present. SHA-256 verified."},
-        {"Un autre shader occupe cet emplacement. Il sera conservé.","Another shader already exists at this location. It will be preserved."},
-        {"Version non validée. Utilisez la version x64 standard de RDNA 1.4.2-pre.3.","Unsupported build. Use the standard x64 release of RDNA 1.4.2-pre.3."},
-        {"Shader installé. Relancez le jeu. Les réglages graphiques et XeFG sont inchangés.","Shader installed. Restart the game. Your graphics and XeFG settings are unchanged."},
-        {"Profil expérimental","Experimental profile"},
-        {"DOSSIER DE VODKA RDNA","VODKA RDNA FOLDER"},
-        {"Parcourir…","Browse…"},
-        {"Choisir le fichier launcher-config.json du lanceur RDNA.","Choose the RDNA launcher’s launcher-config.json file."},
+        {"Profil propre 1.5.0-pre.2 · RDNA3 12 Go","Clean 1.5.0-pre.2 profile · RDNA3 12 GB"},
+        {"XeFG ×6 expérimental","Experimental XeFG ×6"},
+        {"Profil testé RX 7700 XT 12 Go : FSR 4 natif, shaders 0.8.1, budget VRAM préservé, garde indirecte. Ne pas utiliser sur une carte 8 Go.","Profile tested on RX 7700 XT 12 GB: native FSR 4, 0.8.1 shaders, existing VRAM budget preserved, indirect guard. Do not use on an 8 GB card."},
+        {"Coché : XeFG ×6. Décoché : XeFG ×4.","Checked: XeFG ×6. Unchecked: XeFG ×4."},
+        {"FSR 4 natif","Native FSR 4"},
+        {"XeFG ×6 fixe","Fixed XeFG ×6"},
+        {"Shaders 0.8.1 · budget VRAM préservé · test RDNA3 12 Go.","0.8.1 shaders · VRAM budget preserved · RDNA3 12 GB test."},
+        {"OptiScaler 10 · FSR FG ×2 · profil propre · sauvegarde","OptiScaler 10 · FSR FG ×2 · clean profile · backup"},
+        {"Sélectionnez le dossier shader-replace extrait du ZIP VODKA v0.8.1 (182 fichiers). Lien dans le guide.","Select the shader-replace directory extracted from the VODKA v0.8.1 ZIP (182 files). Link in the guide."},
+        {"Appliquer le profil propre VODKA 1.5.0-pre.2 testé sur RX 7700 XT 12 Go ?","Apply the clean VODKA 1.5.0-pre.2 profile tested on RX 7700 XT 12 GB?"},
+        {"FSR 4 natif + FSR FG ×2, XeFG externe, shaders 0.8.1 vérifiés, budget VRAM préservé (12 Go ou plus), garde indirecte et désactivation du MFG natif. Les autres réglages graphiques et sauvegardes restent inchangés. Le ×6 est expérimental.","Native FSR 4 + FSR FG ×2, external XeFG, verified 0.8.1 shaders, existing VRAM budget preserved (12 GB or more), indirect guard and native MFG disabled. Other graphics settings and saved games remain unchanged. ×6 is experimental."},
+        {"Une copie de secours sera créée avant les changements. L’outil ne lancera pas le jeu.","A backup will be created before changes. The tool will not launch the game."},
+        {"Après une partie, cliquez sur Vérifier pour contrôler la génération. Restaurer annule la dernière installation de ce profil.","After playing, click Verify to check frame generation. Restore undoes the last installation of this profile."},
+        {"Pack 0.8.1 verrouillé","0.8.1 pack locked"},
+        {"Le profil propre est réservé à VODKA 1.5.0-pre.2.","The clean profile is limited to VODKA 1.5.0-pre.2."},
+        {"Le manifeste des shaders 0.8.1 manque.","The 0.8.1 shader manifest is missing."},
+        {"Manifeste de shaders invalide.","Invalid shader manifest."},
+        {"Manifeste de shaders incomplet.","Incomplete shader manifest."},
+        {"Placez les shaders 0.8.1 dans un dossier externe à Vodka.","Place the 0.8.1 shaders in a folder outside Vodka."},
+        {"Sélectionnez le dossier shader-replace 0.8.1 (182 fichiers).","Select the 0.8.1 shader-replace folder (182 files)."},
+        {"Le pack 0.8.1 doit contenir exactement 182 fichiers.","The 0.8.1 pack must contain exactly 182 files."},
+        {"Shader 0.8.1 différent ou inconnu : ","Different or unknown 0.8.1 shader: "},
+        {"Runtime XeSS de Vodka non conforme au profil testé : ","Vodka XeSS runtime differs from the tested profile: "},
+        {"Profil propre appliqué. Lancez Prepare Shaders une fois, puis jouez. Le ×6 reste expérimental. Vérifier contrôle le dernier lancement.","Clean profile applied. Run Prepare Shaders once, then play. ×6 remains experimental. Verify checks the latest launch."},
+        {"Fichiers conformes. Aucun journal de jeu trouvé. Le ×6 reste à confirmer.","Files verified. No game log found. ×6 remains unconfirmed."},
+        {"Fichiers conformes. Lancez une partie pour vérifier le ×6.","Files verified. Play a session to check ×6."},
+        {"Fichiers conformes. Il manque une session récente de ce Vodka dans le journal. Le ×6 reste à confirmer.","Files verified. No recent session for this Vodka installation in the log. ×6 remains unconfirmed."},
+        {"Profil différent du ×6 attendu. À vérifier : ","The profile differs from expected ×6 settings. Check "},
+        {" · Crash GPU détecté. Vodka peut désactiver la génération au prochain lancement (mode de secours)."," · GPU crash detected. Vodka may disable frame generation on the next launch (safe start)."},
+        {" · Mode de secours : génération désactivée pour ce lancement."," · Safe start: frame generation disabled for this launch."},
+        {" · XeFG ×6 détecté. Cinq images interpolées demandées. "," · XeFG ×6 detected. Five interpolated frames requested. "},
+        {". Le ×6 fixe reste à vérifier.",". Fixed ×6 still needs verification."},
+        {" · ×6 non confirmé. "," · ×6 unconfirmed. "},
+        {"Le journal ne confirme pas cinq images interpolées.","The log does not confirm five interpolated frames."},
         {"IMAGE","UPSCALING"},
         {"ENTRÉE VODKA","VODKA INPUT"},
         {"SORTIE OPTISCALER","OPTISCALER OUTPUT"},
@@ -197,6 +193,9 @@ internal sealed class Language {
 
     // Messages with paths use only the fixed prefix. Never translate a filename.
     static readonly string[] prefixes={
+        "Shader 0.8.1 différent ou inconnu : ",
+        "Runtime XeSS de Vodka non conforme au profil testé : ",
+        "Profil différent du ×6 attendu. À vérifier : ",
         "Téléchargement impossible. Vérifiez Internet ou utilisez les archives locales indiquées dans le guide.\n",
         "Vérification de l’archive locale ",
         "Téléchargement depuis GitHub · ",
@@ -230,7 +229,7 @@ internal sealed class Language {
         if(raw.EndsWith(rollback,StringComparison.Ordinal))
             return T(raw.Substring(0,raw.Length-rollback.Length))+translations[rollback];
         foreach(var prefix in prefixes)if(raw.StartsWith(prefix,StringComparison.Ordinal))
-            return translations[prefix]+raw.Substring(prefix.Length);
+            return (translations.ContainsKey(prefix)?translations[prefix]:prefix)+raw.Substring(prefix.Length);
         if(raw.StartsWith("Autre module détecté · ",StringComparison.Ordinal))
             return raw.Replace("Autre module détecté · ",translations["Autre module détecté · "]).Replace(". Vérifiez son rôle avant de continuer. Ce fichier sera conservé.",translations[". Vérifiez son rôle avant de continuer. Ce fichier sera conservé."]);
         if(raw.StartsWith("Une option personnalisée de Vodka peut prendre la priorité · ",StringComparison.Ordinal))
@@ -242,6 +241,12 @@ internal sealed class Language {
         if(raw.StartsWith("Session du ",StringComparison.Ordinal)) {
             foreach(var part in new[]{
                 "Session du ",
+                " · Crash GPU détecté. Vodka peut désactiver la génération au prochain lancement (mode de secours).",
+                " · Mode de secours : génération désactivée pour ce lancement.",
+                " · XeFG ×6 détecté. Cinq images interpolées demandées. ",
+                ". Le ×6 fixe reste à vérifier.",
+                " · ×6 non confirmé. ",
+                "Le journal ne confirme pas cinq images interpolées.",
                 " · XeFG ×4 détecté. MFG Unlocker chargé, XeFG activé et trois images interpolées demandées. ",
                 "Dernier état enregistré en pause.",
                 " · Dernier réglage XeFG détecté : ×",
@@ -251,7 +256,7 @@ internal sealed class Language {
                 "Activation de XeFG non retrouvée.",
                 "Le journal ne confirme pas trois images interpolées.",
                 " Contrôlez avec Inser en jeu.",
-            })raw=raw.Replace(part,translations[part]);
+            })if(translations.ContainsKey(part))raw=raw.Replace(part,translations[part]);
         }
         return raw;
     }

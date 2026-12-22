@@ -1,4 +1,4 @@
-// Setup indépendant pour Vodka RDNA. C# 5, .NET Framework 4.8, Windows x64.
+// VODKA RDNA only. Windows x64, .NET Framework 4.8.
 using System;
 using System.IO;
 using System.Linq;
@@ -19,9 +19,11 @@ using System.Reflection;
 using Map = System.Collections.Generic.Dictionary<string,object>;
 using Pairs = System.Collections.Generic.Dictionary<string,string>;
 
-[assembly: AssemblyTitle("Vodka RDNA | Profil XeFG x4/x6")]
-[assembly: AssemblyDescription("Installation et restauration du profil OptiScaler pour Vodka RDNA")]
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyTitle("XeFG VODKA")]
+[assembly: AssemblyProduct("XeFG VODKA")]
+[assembly: AssemblyDescription("Profils OptiScaler XeFG pour VODKA RDNA sur Radeon")]
+[assembly: AssemblyVersion("1.3.0.8")]
+[assembly: AssemblyInformationalVersion("1.3.0-preview.8")]
 
 namespace ProfilRadeon {
 internal sealed class Package {
@@ -268,6 +270,7 @@ internal sealed class Ini {
 }
 internal sealed class Target {
     public readonly string Config, Dir, Settings, Backup, Log;
+    public void RequireClosed(){CheckClosed();}
     public const string AppKey="launcher-config.json", GameKey="settings.ini", Pause="LARP_FG_PAUSE_SPEED";
     public static string DefaultConfig {get {return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),@"app.vglalala.vodka-rdna\launcher-config.json");}}
     public Target(string cfg,string store) {
@@ -302,6 +305,9 @@ internal sealed class Target {
         return Path.Combine(Dir,key);
     }
     public static void CheckClosed() {
+#if TEST
+        if(Integration.Isolated)return;
+#endif
         foreach(string name in new[]{"vodka","vodka-znver5","vodka-launcher"}) {
             var active=Process.GetProcessesByName(name);
             foreach(Process p in active)p.Dispose();
@@ -309,10 +315,10 @@ internal sealed class Target {
         }
     }
     public bool Legacy {get {return Util.Hash(Resolve(Package.Main))==Package.Legacy[Package.Main];}}
-    public void Preflight() {
-        CheckClosed();
+    public void Preflight(bool clean=false) {
+        RequireClosed(); Stable.Check(this);
         foreach(string n in new[]{"amd_fidelityfx_loader_dx12.dll","amd_fidelityfx_framegeneration_dx12.dll","amd_fidelityfx_upscaler_dx12.dll"}) {
-            if(!File.Exists(Path.Combine(Dir,@"fsr\"+n)))throw new IOException("FSR manque dans Vodka RDNA. Dans Composants, installez AMD FidelityFX puis quittez Vodka.");
+            var file=Path.Combine(Dir,"fsr",n);Util.Safe(file);if(Util.Hash(file)!=Package.Files[@"OptiScaler\"+n])throw new IOException("FSR DX12 incompatible / incompatible FSR DX12: "+n);
         }
         foreach(string n in new[]{"OptiScaler.dll","OptiScaler.asi","winmm.dll","version.dll","dbghelp.dll","wininet.dll","winhttp.dll","d3d12.dll","MFGUnlocker.asi","MFGUnlocker.dll","nvngx.dll","nvapi64.dll"}) {
             if(File.Exists(Path.Combine(Dir,n)))throw new IOException("Autre module détecté · "+n+". Vérifiez son rôle avant de continuer. Ce fichier sera conservé.");
@@ -328,7 +334,9 @@ internal sealed class Target {
             }
         }
         bool legacy=Legacy;
-        foreach(string k in Package.Files.Keys.Union(Package.Legacy.Keys)) {
+        IEnumerable<string> moduleKeys=Package.Files.Keys;
+        moduleKeys=moduleKeys.Union(Package.Legacy.Keys);
+        foreach(string k in moduleKeys) {
             var path=Resolve(k);Util.Safe(path);
             if(Directory.Exists(path))throw new IOException("Un dossier occupe un emplacement requis.\n"+path);
             if(!File.Exists(path))continue;
@@ -344,7 +352,7 @@ internal sealed class Target {
         }
         var launch=Util.Sub(Util.Read(Util.ReadText(Config)),"launch");
         var env=Util.Sub(launch,"customEnv",true);
-        foreach(var x in env) if(!String.IsNullOrEmpty(Convert.ToString(x.Value)) &&
+        foreach(var x in env) if(!(clean && VodkaClean.RemovedOverrides.Contains(x.Key,StringComparer.OrdinalIgnoreCase)) && !String.IsNullOrEmpty(Convert.ToString(x.Value)) &&
            new[]{"LARP_MFG_UNLOCKER","LARP_FRAME_GENERATOR","LARP_FRAME_GENERATION","LARP_UPSCALER","LARP_UPSCALER_MODE","LARP_FSR_PATH","LARP_DATA_DIR"}.Contains(x.Key,StringComparer.OrdinalIgnoreCase))
              throw new IOException("Une option personnalisée de Vodka peut prendre la priorité · "+x.Key+". Vérifiez-la avant d’installer.");
         if(Util.Str(launch,"dlssInt8")!="" && Util.Str(launch,"dlssInt8")!="off")throw new IOException("Désactivez DLSS INT8 dans Vodka avant de continuer.");
@@ -360,16 +368,30 @@ internal sealed class Target {
         {"XeFG.InterpolationCount","3"},{"XeFG.DynamicMFG","false"},{"Spoofing.Dxgi","false"},{"Plugins.LoadAsiPlugins","true"},
         {"ProcessFilter.TargetProcessName","vodka.exe"}
     };
-    public static string Profile(string from,bool opti) {
+    public Pairs OptiSettings(bool clean=false,int multiplier=4) {
+        var settings=new Pairs(OptiKeys);
+        if(clean) {
+            settings["XeFG.InterpolationCount"]=(multiplier-1).ToString(CultureInfo.InvariantCulture);
+            foreach(var x in VodkaClean.Opti)settings[x.Key]=x.Value;
+            foreach(var x in VodkaClean.Libraries)settings[x.Key]=Path.Combine(Dir,"xess",x.Value);
+        }
+        return settings;
+    }
+    public string OptiProfile(string from,bool clean=false,int multiplier=4) {
         var ini=new Ini(from);
-        if(opti)foreach(var x in OptiKeys){var pair=x.Key.Split('.');ini.Set(pair[0],pair[1],x.Value);}
-        else foreach(var x in Picture)ini.Set("picture",x.Key,x.Value);
+        foreach(var x in OptiSettings(clean,multiplier)){var pair=x.Key.Split('.');ini.Set(pair[0],pair[1],x.Value);}
         return ini.ToString();
     }
-    public static string Launcher(string before,bool noPause) {
+    public static string PictureProfile(string from,bool clean=false) {
+        var ini=new Ini(from);
+        foreach(var x in clean?VodkaClean.Picture:Picture)ini.Set("picture",x.Key,x.Value);
+        return ini.ToString();
+    }
+    public static string Launcher(string before,bool noPause,string cleanPack=null) {
         var doc=Util.Read(before);var launch=Util.Sub(doc,"launch");
         string was=Util.Json(doc);
-        if(noPause){var env=Util.Sub(launch,"customEnv",true);env[Pause]="0";}
+        if(cleanPack!=null)VodkaClean.Configure(doc,cleanPack,noPause);
+        else if(noPause){var env=Util.Sub(launch,"customEnv",true);env[Pause]="0";}
         if(Util.Str(launch,"useMfgUnlocker").ToLowerInvariant()=="true")launch["useMfgUnlocker"]=false;
         string after=Util.Json(doc);return was==after ? before:after+Environment.NewLine;
     }
@@ -377,24 +399,33 @@ internal sealed class Target {
         if(Util.Str(current,key)!=Util.Str(installed,key) || current.ContainsKey(key)!=installed.ContainsKey(key))return;
         if(old.ContainsKey(key))current[key]=old[key];else current.Remove(key);
     }
+    static void RestoreChanged(Map old,Map installed,Map current,string key) {
+        if(old.ContainsKey(key)!=installed.ContainsKey(key) ||
+            Util.Json(old.ContainsKey(key)?old[key]:null)!=Util.Json(installed.ContainsKey(key)?installed[key]:null))
+            RestoreKey(old,installed,current,key);
+    }
     public static string Merge(string key,string was,string installed,string now) {
         if(key==AppKey) {
             var o=Util.Sub(Util.Read(was),"launch");var i=Util.Sub(Util.Read(installed),"launch");
             var doc=Util.Read(now);var c=Util.Sub(doc,"launch");
-            if(Util.Json(o.ContainsKey("useMfgUnlocker")?o["useMfgUnlocker"]:null)!=Util.Json(i.ContainsKey("useMfgUnlocker")?i["useMfgUnlocker"]:null))
-                RestoreKey(o,i,c,"useMfgUnlocker");
+            RestoreChanged(o,i,c,"useMfgUnlocker");
+            RestoreChanged(o,i,c,"cardBudget");
+            var oldDoc=Util.Read(was);var installedDoc=Util.Read(installed);
+            if(oldDoc.ContainsKey("paths")&&installedDoc.ContainsKey("paths")&&doc.ContainsKey("paths"))
+                RestoreChanged(Util.Sub(oldDoc,"paths"),Util.Sub(installedDoc,"paths"),Util.Sub(doc,"paths"),"shaderReplace");
             if(c.ContainsKey("customEnv") && c["customEnv"] is Map && i.ContainsKey("customEnv") && i["customEnv"] is Map) {
                 bool had=o.ContainsKey("customEnv") && o["customEnv"] is Map;
                 var original=Util.Sub(o,"customEnv",true);var added=Util.Sub(i,"customEnv");var live=Util.Sub(c,"customEnv");
-                if(Util.Json(original.ContainsKey(Pause)?original[Pause]:null)!=Util.Json(added.ContainsKey(Pause)?added[Pause]:null))RestoreKey(original,added,live,Pause);
+                foreach(string k in original.Keys.Union(added.Keys).Where(k=>VodkaClean.EnvKeys.Contains(k,StringComparer.OrdinalIgnoreCase)).ToArray())
+                    RestoreChanged(original,added,live,k);
                 if(!had&&live.Count==0)c.Remove("customEnv");
             }
             return Util.Json(doc)+Environment.NewLine;
         }
         var a=new Ini(was);var b=new Ini(installed);var d=new Ini(now);
-        var keys=key==GameKey?Picture:OptiKeys;
-        foreach(var item in keys) {
-            var pair=item.Key.Split('.');string s=key==GameKey?"picture":pair[0],k=pair.Last();
+        var keys=key==GameKey?Picture.Keys.Union(VodkaClean.Picture.Keys):OptiKeys.Keys.Union(VodkaClean.Opti.Keys).Union(VodkaClean.Libraries.Keys);
+        foreach(string item in keys) {
+            var pair=item.Split('.');string s=key==GameKey?"picture":pair[0],k=pair.Last();
             if(a.Get(s,k)!=b.Get(s,k) && d.Get(s,k)==b.Get(s,k)) d.Set(s,k,a.Get(s,k));
         }
         return d.ToString();
@@ -427,7 +458,7 @@ internal sealed class Engine {
         string p=Util.Output(root,key);Util.Write(p,text);return p;
     }
     void Apply(List<Change> list,string backup,Action publish) {
-        Target.CheckClosed();
+        t.RequireClosed();
         foreach(var c in list) {
             string target=t.Resolve(c.Key);
             if(Util.Hash(target)!=c.Old)throw new IOException("Le fichier a changé · "+c.Key);
@@ -437,7 +468,7 @@ internal sealed class Engine {
                 if(Util.Hash(p)!=c.Old)throw new IOException("Échec de la copie de secours · "+c.Key);
             }
         }
-        Target.CheckClosed();
+        t.RequireClosed();
         List<Change> done=new List<Change>();
         try {
             foreach(var c in list) {
@@ -463,13 +494,22 @@ internal sealed class Engine {
 #if TEST
     public static int FaultAfter=-1;
 #endif
-    public string Install(bool noPause,string beside) {
-        say("Vérification du profil, de FSR et des modules présents…");t.Preflight();
+    public string Install(bool noPause,string beside,string cleanPack,int multiplier) {
+        bool clean=true;
+        if(clean) {
+            if(!VodkaClean.Supported(t)||!(multiplier==4||multiplier==6))
+                throw new IOException("Le profil propre est réservé à VODKA 1.5.0-pre.2.");
+            cleanPack=VodkaClean.ValidatePack(t,cleanPack);
+            VodkaClean.CheckLibraries(t);
+        }
+        say("Vérification du profil, de FSR et des modules présents…");t.Preflight(clean);
         string tmp=Path.GetTempPath(),work=Path.Combine(tmp,"RDNA-X4-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(work);
         try {
-            string extracted=Package.Prepare(beside,work,say);
-            t.Preflight();
+            bool reuse=File.Exists(t.Resolve(Package.Ini)) && Package.Files.All(x=>x.Key==Package.Ini||Util.Hash(t.Resolve(x.Key))==x.Value);
+            string extracted=reuse?t.Dir:Package.Prepare(beside,work,say);
+            t.Preflight(clean);
+            if(clean){VodkaClean.ValidatePack(t,cleanPack);VodkaClean.CheckLibraries(t);}
             var reread=new Target(t.Config,Path.GetDirectoryName(t.Backup));
             if(!Util.Same(reread.Dir,t.Dir)||!Util.Same(reread.Settings,t.Settings))throw new IOException("Le dossier actif a changé. Relancez le programme.");
             bool legacy=t.Legacy;
@@ -483,10 +523,12 @@ internal sealed class Engine {
                 if(kv.Key!=Package.Ini && kv.Key!=Package.Main)Add(list,kv.Key,Path.Combine(extracted,kv.Key));
             }
             string draft=Path.Combine(work,"profil");
-            Add(list,Package.Ini,WriteIn(draft,Package.Ini,Target.Profile(ini,true)));
-            Add(list,Target.GameKey,WriteIn(draft,Target.GameKey,Target.Profile(Util.ReadText(t.Settings),false)));
-            string initial=Util.ReadText(t.Config),final=Target.Launcher(initial,noPause);
-            if(initial!=final)Add(list,Target.AppKey,WriteIn(draft,Target.AppKey,final));
+            Add(list,Package.Ini,WriteIn(draft,Package.Ini,t.OptiProfile(ini,clean,multiplier)));
+            {
+                Add(list,Target.GameKey,WriteIn(draft,Target.GameKey,Target.PictureProfile(Util.ReadText(t.Settings),clean)));
+                string initial=Util.ReadText(t.Config),final=Target.Launcher(initial,noPause,cleanPack);
+                if(initial!=final)Add(list,Target.AppKey,WriteIn(draft,Target.AppKey,final));
+            }
             Add(list,Package.Main,Path.Combine(extracted,Package.Main));
             if(list.Count==0)return "Tout est déjà en place. Aucun fichier modifié.";
             string folder=Path.Combine(t.Backup,DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-ffff", CultureInfo.InvariantCulture));
@@ -499,17 +541,19 @@ internal sealed class Engine {
                 if(TextFile(c.Key)&&c.Source!=null)File.Copy(c.Source,Util.Output(Path.Combine(folder,"apres"),c.Key),false);
             }
             Map meta=new Map{{"config",t.Config},{"exeDir",t.Dir},{"settings",t.Settings},{"before",before},{"after",after},
-              {"startUtc",DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture)},{"pauseOff",noPause}};
+              {"startUtc",DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture)},{"pauseOff",noPause},{"cleanVodka",clean},{"multiplier",multiplier}};
             string pending=WriteIn(folder,"preparation.json",Util.Json(meta));
-            say("Installation du profil XeFG ×4 et contrôle des copies…");
+            say("Installation du profil XeFG ×"+multiplier.ToString(CultureInfo.InvariantCulture)+" et contrôle des copies…");
             Apply(list,Path.Combine(folder,"avant"),delegate{
+                foreach(var pair in Package.Files)if(pair.Key!=Package.Ini && Util.Hash(t.Resolve(pair.Key))!=pair.Value)throw new IOException("SHA-256: "+pair.Key);
+                VodkaClean.ValidatePack(t,cleanPack);
                 File.Move(pending,Path.Combine(folder,"actif.json"));
             });
-            return "Installation terminée. Lancez une partie avec Vodka RDNA, puis revenez sur « Vérifier ». En jeu, Inser ouvre OptiScaler et Page ↑ affiche les FPS.";
+            return "Profil propre appliqué. Lancez Prepare Shaders une fois, puis jouez. Le ×6 reste expérimental. Vérifier contrôle le dernier lancement.";
         }finally{Util.CleanTemp(work,tmp);}
     }
     public string Restore() {
-        Target.CheckClosed();string folder=Last();
+        t.RequireClosed();string folder=Last();
         if(folder==null)throw new IOException("Aucune installation à restaurer pour ce profil.");
         Util.Safe(folder);
         string manifest=Path.Combine(folder,"actif.json");
@@ -552,24 +596,35 @@ internal sealed class Engine {
         var checks=new List<string>();
         foreach(var f in Package.Files)if(f.Key!=Package.Ini && Util.Hash(t.Resolve(f.Key))!=f.Value)checks.Add(f.Key);
         Ini opti=new Ini(Util.ReadText(t.Resolve(Package.Ini))),game=new Ini(Util.ReadText(t.Settings));
-        foreach(var x in Target.OptiKeys) {
-            var k=x.Key.Split('.');
-            if(!Util.Same(opti.Get(k[0],k[1]),x.Value))checks.Add(k[1]);
-        }
-        foreach(var x in Target.Picture)if(!Util.Same(game.Get("picture",x.Key),x.Value))checks.Add(x.Key);
-        var launch=Util.Sub(Util.Read(Util.ReadText(t.Config)),"launch");
-        if(Util.Same(Util.Str(launch,"useMfgUnlocker"),"true"))checks.Add("MFG chargé par Vodka");
         string last=Last();
         var meta=last==null?new Map():Util.Read(Util.ReadText(Path.Combine(last,"actif.json")));
-        if(Util.Same(Util.Str(meta,"pauseOff"),"true") && Util.Str(Util.Sub(launch,"customEnv",true),Target.Pause)!="0")checks.Add(Target.Pause);
-        if(checks.Count>0)return "Profil différent du ×4 attendu. À vérifier : "+String.Join(", ",checks.Take(5))+(checks.Count>5?"…":"")+".";
-        if(!File.Exists(t.Log))return "Fichiers conformes. Aucun journal de jeu trouvé. Le ×4 reste à confirmer.";
+        var doc=Util.Read(Util.ReadText(t.Config));
+        bool clean=Util.Same(Util.Str(meta,"cleanVodka"),"true") ||
+            (last==null && VodkaClean.Supported(t) && opti.Get("FSR","Fsr4GpuSupport")=="2");
+        int multiplier=4;
+        if(clean) {
+            int m;
+            if(Int32.TryParse(Util.Str(meta,"multiplier"),out m)&&(m==4||m==6))multiplier=m;
+            else if(last==null && opti.Get("XeFG","InterpolationCount")=="5")multiplier=6;
+            checks.AddRange(VodkaClean.Problems(t,doc));
+        }
+        foreach(var x in t.OptiSettings(clean,multiplier)) {
+            var k=x.Key.Split('.');
+            string actual=opti.Get(k[0],k[1]);
+            if(!Util.Same(actual,x.Value) && !(x.Key=="XeFG.DynamicMFG" && x.Value=="false" && Util.Same(actual,"auto")))checks.Add(k[1]);
+        }
+        foreach(var x in clean?VodkaClean.Picture:Target.Picture)if(!Util.Same(game.Get("picture",x.Key),x.Value))checks.Add(x.Key);
+        var launch=Util.Sub(doc,"launch");
+        if(Util.Same(Util.Str(launch,"useMfgUnlocker"),"true"))checks.Add("MFG chargé par Vodka");
+        if((Util.Same(Util.Str(meta,"pauseOff"),"true") || (clean&&last==null)) && Util.Str(Util.Sub(launch,"customEnv",true),Target.Pause)!="0")checks.Add(Target.Pause);
+        if(checks.Count>0)return (multiplier==6?"Profil différent du ×6 attendu. À vérifier : ":"Profil différent du ×4 attendu. À vérifier : ")+String.Join(", ",checks.Take(5))+(checks.Count>5?"…":"")+".";
+        if(!File.Exists(t.Log))return multiplier==6?"Fichiers conformes. Aucun journal de jeu trouvé. Le ×6 reste à confirmer.":"Fichiers conformes. Aucun journal de jeu trouvé. Le ×4 reste à confirmer.";
         long when=0;long.TryParse(Util.Str(meta,"startUtc"),out when);
-        if(File.GetLastWriteTimeUtc(t.Log).Ticks<when)return "Fichiers conformes. Lancez une partie pour vérifier le ×4.";
-        return CheckLog(t.Log,when,Path.Combine(t.Dir,"vodka.exe"));
+        if(File.GetLastWriteTimeUtc(t.Log).Ticks<when)return multiplier==6?"Fichiers conformes. Lancez une partie pour vérifier le ×6.":"Fichiers conformes. Lancez une partie pour vérifier le ×4.";
+        return CheckLog(t.Log,when,Path.Combine(t.Dir,"vodka.exe"),multiplier);
     }
-    internal static string CheckLog(string file,long since,string exe) {
-        bool play=false,loaded=false,on=false,activated=false,activeAt4=false,old=false;
+    internal static string CheckLog(string file,long since,string exe,int multiplier=4) {
+        bool play=false,loaded=false,on=false,activated=false,activeAt4=false,old=false,crashed=false,safe=false;
         int count=-1;
         string time="";
         Regex change=new Regex(@"Interpolation count changed\s+-?\d+\s*->\s*(\d+)",RegexOptions.CultureInvariant);
@@ -585,13 +640,15 @@ internal sealed class Engine {
                         old=start.Ticks+TimeSpan.TicksPerSecond<since;
                         time=start.ToLocalTime().ToString("dd/MM HH:mm");
                     }
-                    play=loaded=on=activated=activeAt4=false;count=-1;
+                    play=loaded=on=activated=activeAt4=crashed=safe=false;count=-1;
                 }
                 if(row.Contains("[launcher] Play ") && row.IndexOf("vodka.exe",StringComparison.OrdinalIgnoreCase)>=0){
                     play=row.IndexOf(exe,StringComparison.OrdinalIgnoreCase)>=0&&!old&&time.Length>0;
                     loaded=on=activated=activeAt4=false;count=-1;
                 }
                 if(!play)continue;
+                if(row.Contains("DXGI_ERROR_DEVICE_REMOVED")||row.Contains("DXGI_ERROR_DEVICE_RESET")||row.Contains("GPU failure (0x887A0005)")||row.Contains("DXGI_ERROR_DEVICE_HUNG")||row.Contains("Failed to present Interpolated frame"))crashed=true;
+                if(row.Contains("Safe start runs once"))safe=true;
                 if(row.Contains("LoadAsiPlugins Loaded:") && row.IndexOf("MFGUnlocker.asi",StringComparison.OrdinalIgnoreCase)>=0) {
                     loaded=true;on=activated=activeAt4=false;count=-1;
                 }
@@ -601,15 +658,18 @@ internal sealed class Engine {
                     if(row.Contains("Interpolation count changed")) {
                         var m=change.Match(row);if(m.Success)count=Int32.Parse(m.Groups[1].Value,CultureInfo.InvariantCulture);
                     }
-                    if(on&&count==3&&loaded)activeAt4=true;
+                    if(on&&count==multiplier-1&&loaded)activeAt4=true;
                 }
             }
         }
-        if(!play)return "Fichiers conformes. Il manque une session récente de ce Vodka dans le journal. Le ×4 reste à confirmer.";
-        if(loaded && activated && count==3 && activeAt4)
-            return "Session du "+time+" · XeFG ×4 détecté. MFG Unlocker chargé, XeFG activé et trois images interpolées demandées. "+(on?"":"Dernier état enregistré en pause.");
-        if(loaded && activated && count>0)return "Session du "+time+" · Dernier réglage XeFG détecté : ×"+(count+1)+". Le ×4 fixe reste à vérifier.";
-        return "Session du "+time+" · ×4 non confirmé. "+(!loaded?"Chargement de MFG Unlocker non retrouvé.":!activated?"Activation de XeFG non retrouvée.":"Le journal ne confirme pas trois images interpolées.")+" Contrôlez avec Inser en jeu.";
+        if(!play)return multiplier==6?"Fichiers conformes. Il manque une session récente de ce Vodka dans le journal. Le ×6 reste à confirmer.":"Fichiers conformes. Il manque une session récente de ce Vodka dans le journal. Le ×4 reste à confirmer.";
+        if(crashed)return "Session du "+time+" · Crash GPU détecté. Vodka peut désactiver la génération au prochain lancement (mode de secours).";
+        if(safe)return "Session du "+time+" · Mode de secours : génération désactivée pour ce lancement.";
+        if(loaded && activated && !on)return "XeFG en pause / XeFG paused ("+time+").";
+        if(loaded && activated && count==multiplier-1 && activeAt4)
+            return "Session du "+time+(multiplier==6?" · XeFG ×6 détecté. Cinq images interpolées demandées. ":" · XeFG ×4 détecté. MFG Unlocker chargé, XeFG activé et trois images interpolées demandées. ")+(on?"":"Dernier état enregistré en pause.");
+        if(loaded && activated && count>0)return "Session du "+time+" · Dernier réglage XeFG détecté : ×"+(count+1)+(multiplier==6?". Le ×6 fixe reste à vérifier.":". Le ×4 fixe reste à vérifier.");
+        return "Session du "+time+(multiplier==6?" · ×6 non confirmé. ":" · ×4 non confirmé. ")+(!loaded?"Chargement de MFG Unlocker non retrouvé.":!activated?"Activation de XeFG non retrouvée.":(multiplier==6?"Le journal ne confirme pas cinq images interpolées.":"Le journal ne confirme pas trois images interpolées."))+" Contrôlez avec Inser en jeu.";
     }
 }
 

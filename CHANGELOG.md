@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0-preview.8 · 2026-12-22
+
+- VODKA RDNA 1.5.0-pre.2 only; removes multi-launcher support for this preview.
+- FSR FG ×2 input, XeFG ×4 or experimental ×6, pinned and verified upstream 0.8.1 shaders, rollback and crash diagnostics.
+- No custom shadow or reflection patches. See [release notes](release/v1.3.0-preview.8.md).
+
 ## 1.2.0-beta.1 · 2026-12-18
 
 - Optional offline generation and removal of the AMD 39f0 shader for RDNA 1.4.2-pre.3. This optional shader targets slowdowns on the Series X profile. See [release notes](release/v1.2.0-beta.1.md).

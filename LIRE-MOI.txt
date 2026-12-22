@@ -1,181 +1,47 @@
-﻿VODKA RDNA    /    OPTISCALER + XeFG ×4 / ×6
-Installateur 1.2.0-beta.1   •   Guide du 18 décembre 2026   •   Projet communautaire
+XeFG pour VODKA RDNA  |  1.3.0-preview.8
+Windows x64 • FR / EN • Version de test non signée
 
-RACCOURCIS EN JEU
+COMPATIBILITÉ
+VODKA RDNA 1.5.0-pre.2, vodka.exe standard et lanceur de la build vérifiée.
+Profil conçu sur RX 7700 XT 12 Go. La détection accepte aussi les RX 7800 XT
+et RX 7900 GRE / XT / XTX. Elles n’ont pas été testées en jeu ici.
+Solo hors ligne uniquement, sans anti-triche. Pas de garantie de stabilité.
+Ne désactivez aucune protection Windows pour installer ce profil.
 
-Ins / Inser / Insert    Ouvrir ou fermer le menu OptiScaler (×4 ou ×6).
-Page Up / Page ↑        Afficher ou masquer le compteur de FPS.
+INSTALLATION
+1. Dans VODKA, installez les composants AMD FidelityFX et XeSS, lancez
+   une partie une fois, puis fermez le jeu et le lanceur.
+2. Extrayez le ZIP dans un dossier. Ouvrez XeFG-VODKA-RDNA.exe.
+   Le fichier launcher-config.json est détecté automatiquement.
+   Vérifiez le dossier du moteur. Parcourir permet de choisir un autre JSON.
+3. Choisissez ×6 (expérimental) ou ×4. Confirmez le mode hors ligne puis
+   appliquez le profil. Ne relancez pas VODKA pendant cette opération.
+4. Dans VODKA, utilisez Prepare Shaders une fois, puis jouez.
+   Après la partie, ouvrez Vérifier pour contrôler les fichiers et le journal.
 
-Le shader AMD 39f0 vise à stabiliser le profil Series X en réduisant les
-ralentissements liés à ce shader. Il ne modifie pas le multiplicateur XeFG
-et ne prévient pas les dépassements du budget vidéo. La version stable 1.1.1
-ne contient pas cette option.
+CE QUI CHANGE
+FSR 4 natif, FSR FG ×2 en entrée et XeFG ×6 ou ×4 en sortie, via OptiScaler.
+Une seule génération externe. MFG interne désactivé, garde de rendu indirect
+activée, pause à grande vitesse désactivée. Le budget VRAM, les options
+d’introduction et les autres réglages graphiques sont conservés.
+Les 182 shaders officiels 0.8.1 sont vérifiés puis épinglés. Tant que le
+dossier personnalisé reste sélectionné, le lanceur ne les met pas à jour.
+Aucune modification expérimentale des ombres ou des reflets.
 
-SERIES X · MÉMOIRE VIDÉO ET COMPTEUR DE FPS
+EN CAS DE PROBLÈME
+Fermez VODKA. Vérifier permet de voir si un crash GPU ou un démarrage
+de secours figure dans le journal. Le multiplicateur demandé ne mesure
+pas les FPS affichés. Si le ×6 saccade, essayez ×4. Après un crash,
+choisissez Restaurer pour annuler la dernière installation. Répétez si
+plusieurs profils ont été installés. Si l’outil refuse une restauration,
+conservez le message et le dossier de sauvegarde. N’effacez pas les DLL.
+Les copies sont dans %LOCALAPPDATA%\VodkaRDNA-X4\Sauvegardes.
+Les sauvegardes du jeu ne sont pas modifiées. Les caches téléchargés
+restent sur le disque. Un profil antérieur à cet outil peut ne disposer
+d’aucune copie à restaurer.
 
-Series X en 1080p natif — Plus de 12 Go de VRAM recommandés. Avec 12 Go,
-privilégiez FSR Ultra Qualité. Sur la RX 7700 XT 12 Go, des ralentissements
-ont coïncidé avec des dépassements du budget vidéo. Cette recommandation
-repose sur ces essais. Les besoins varient selon la configuration.
-
-Le mode natif concerne la résolution. Les journaux VODKA indiquent la
-cadence du moteur avant XeFG. Pour connaître les FPS affichés, utilisez un
-compteur qui prend en charge les images générées. Multiplier les relevés par
-4 ou 6 ne suffit pas.
-
-OPTION SHADER AMD · BÊTA
-
-Extrayez le ZIP complet et gardez Shader39.exe à côté de Vodka-RDNA-x4.exe.
-Les deux empreintes figurent dans SHA256.txt. Lancez Vodka-RDNA-x4.exe.
-Le bouton « Ajouter le shader » fonctionne séparément du profil ×4 ou ×6.
-
-1. Utilisez la version standard x64 de VODKA RDNA 1.4.2-pre.3 sur AMD Radeon.
-   Faites une partie pour remplir le cache. Quittez le jeu et le lanceur.
-2. Cliquez sur « Ajouter le shader » et vérifiez le dossier de destination.
-   Le programme lit le cache local pipelines\created-shaders.bin et produit
-   39f0e9aeb156a61c.compute.dxil. Si le shader manque, rejouez puis réessayez.
-   Le dossier shader-replace configuré est prioritaire. Un fichier différent
-   est protégé. Les réglages graphiques et le multiplicateur restent inchangés.
-3. Relancez le jeu. Le journal du lanceur doit indiquer « shader replaced »
-   avec le hash 39f0e9aeb156a61c. « Présent » confirme le fichier sur disque.
-   Le nettoyage des shaders externes dans le lanceur peut le supprimer.
-4. Pour annuler, quittez le jeu et le lanceur puis choisissez « Retirer ».
-   Une copie est conservée dans Sauvegardes, sous shader39. « Restaurer »
-   reste réservé au profil. Retirez le shader avant une mise à jour de RDNA.
-
-Ce shader optimise CS_ScreenProbes_ActivateRays. Son chargement a été
-vérifié sur RX 7700 XT. Il ne garantit ni gain de performances ni correction
-des plantages ou des dépassements du budget vidéo.
-
-LANGUE DE L’INSTALLATEUR
-
-Cliquez sur « Français » ou « English » en haut à droite. Le choix s’applique
-immédiatement et reste enregistré pour votre compte Windows dans
-%LOCALAPPDATA%\VodkaRDNA-X4\language.txt
-Au premier lancement, l’outil s’ouvre en français si Windows est en français,
-sinon en anglais. Le choix ne change pas la langue du jeu ni celle de Vodka.
-
-DÉMARRAGE RAPIDE
-
-1. Enregistrez l’EXE hors du dossier du jeu. Si vous avez le ZIP de diffusion,
-   extrayez-le d’abord. Gardez l’outil pour vérifier ou restaurer le profil.
-2. Ouvrez Vodka RDNA une première fois et configurez vos dossiers. Installez
-   le composant AMD FidelityFX (FSR) dans le lanceur s’il manque.
-   Fermez complètement le jeu et le lanceur, y compris dans la zone de notification.
-3. Lancez Vodka-RDNA-x4.exe. Vérifiez le dossier affiché et cliquez sur
-   « Installer le ×4 ». Lisez le récapitulatif avant de confirmer.
-4. Attendez la fin de l’installation. Ouvrez vous-même le jeu depuis Vodka RDNA.
-   Jouez quelques instants en solo hors ligne. Appuyez sur Inser et cherchez
-   l’indication XeFG 4x dans OptiScaler.
-5. Pour relire le résultat, cliquez sur « Vérifier » dans cet outil après la
-   partie. Une configuration correcte seule ne prouve pas l’activation du ×4.
-   Le contrôle utilise aussi le journal de Vodka. Il ne mesure pas les FPS.
-
-PASSER DU ×4 AU ×6
-
-Le créateur a testé le ×6 dans le menu OptiScaler. Un seul installateur suffit.
-Gardez FSR FG ×2 dans Vodka. En jeu, appuyez sur Inser, vérifiez que la sortie
-est XeFG et choisissez 6× si le menu le propose. Redémarrez si l’outil vous
-le demande, puis contrôlez le réglage. Choisissez 4× pour revenir au profil initial.
-
-« Vérifier » attend le profil ×4 fixe. Après un changement manuel, l’outil
-peut signaler un profil différent ou un ×4 non confirmé. Contrôlez le ×6 dans
-le menu OptiScaler. Si le ×6 est absent ou instable, gardez le ×4 ou restaurez
-le profil précédent.
-
-RACCOURCIS PAR DÉFAUT
-
-Inser        Ouvrir ou fermer le menu OptiScaler
-Page ↑       Afficher ou masquer le compteur de FPS
-Page ↓       Changer les statistiques affichées
-
-À SAVOIR
-
-• Profil expérimental pour Vodka RDNA, DirectX 12 et Radeon sous Windows x64.
-  Il faut .NET Framework 4.8, un dossier accessible en écriture et une connexion
-  à GitHub pour télécharger environ 78 Mo, sauf avec les deux archives locales.
-• Aucune version du jeu ou du lanceur n’est incluse. Ce profil concerne
-  uniquement Vodka RDNA. Les versions NVIDIA et Americas sont exclues.
-• L’utilitaire n’est pas signé. Windows peut afficher un avertissement.
-  Gardez les protections de Windows actives. En cas de doute, vérifiez le
-  code publié sur GitHub ou faites-le vérifier avant d’exécuter le programme.
-• Ces deux modules tiers seront chargés par le jeu lors de son prochain
-  lancement. Réservez ce profil au jeu solo hors ligne, hors anti-triche.
-  Des plantages, une latence supplémentaire ou des traînées sont possibles.
-  Le matériel, les pilotes et la version du lanceur influent sur le résultat.
-  Le ×4 correspond à trois images générées pour une image rendue. Il ne
-  garantit aucun débit précis ni quatre fois plus de réactivité.
-
-RÉGLAGES APPLIQUÉS
-
-• Dans Vodka, l’image passe en FSR Ultra qualité et la génération en FSR ×2.
-  Laissez le ×2 dans Vodka. OptiScaler reçoit ce signal et demande le ×4 à XeFG.
-• OptiScaler utilise FFX en DirectX 12, FSR FG en entrée et XeFG en sortie,
-  InterpolationCount = 3, DynamicMFG = false et Dxgi = false.
-  Le filtre de processus vise vodka.exe. Le chargement des plugins ASI est activé.
-• Le programme place OptiScaler sous le nom dxgi.dll à côté de vodka.exe.
-  Il place MFG Unlocker dans OptiScaler\plugins\MFGUnlocker.asi et désactive
-  le chargement MFG par Vodka s’il était actif pour éviter le doublon.
-• L’option « Garder la génération d’images active à grande vitesse » ajoute
-  LARP_FG_PAUSE_SPEED = 0 dans les variables du profil Vodka. Elle concerne
-  les versions qui gèrent cette option. Décochez-la avant l’installation
-  pour conserver la valeur existante. Si des traînées apparaissent en voiture,
-  restaurez l’ancienne configuration puis réinstallez avec la case décochée.
-• Les réglages de console, de résolution et de limite de FPS sont conservés.
-  L’outil ne modifie ni les pilotes, ni les parties sauvegardées, ni les caches
-  de shaders ou de pipelines. Il ne démarre et ne ferme aucune application de jeu.
-
-RETOUR EN ARRIÈRE
-
-Fermez le jeu et Vodka. Relancez le même outil, cliquez sur « Restaurer »
-et confirmez. Chaque restauration annule la dernière installation de ce profil.
-Une réinstallation identique ne crée pas de copie supplémentaire.
-Les copies restent sur ce PC dans le dossier suivant, accessible depuis Win + R.
-
-%LOCALAPPDATA%\VodkaRDNA-X4\Sauvegardes
-
-Le dossier « avant » contient les fichiers d’origine qui ont été remplacés.
-Lors du retour en arrière, l’outil retire ses propres fichiers et conserve les
-autres réglages du lanceur et du jeu modifiés entre-temps. Si un module a été
-remplacé par un autre, il s’arrête pour éviter d’écraser ce fichier.
-Gardez les sauvegardes privées, car elles contiennent votre configuration locale.
-
-EN CAS DE BLOCAGE
-
-• Profil introuvable — « Parcourir » attend launcher-config.json. Par défaut,
-  le fichier se trouve dans %APPDATA%\app.vglalala.vodka-rdna\
-  Le dossier RDNA doit contenir son README.md d’origine, vodka.exe,
-  vodka-launcher.exe et les bibliothèques FSR. Utilisez des chemins locaux.
-• Autre module détecté — l’outil accepte les fichiers reconnus du profil
-  fourni et la version standard 0.9.5 prise en charge. Pour une autre version,
-  restaurez l’installation précédente avec son propre outil. Ne supprimez
-  aucun fichier inconnu. Gardez une copie des réglages personnalisés.
-• Extraction impossible — le programme utilise tar.exe de Windows ou 7-Zip
-  x64 déjà installé dans son répertoire standard. https://www.7-zip.org/
-• « ×4 non confirmé » — entrez dans une partie et ouvrez le menu avec Inser.
-  Recherchez FSR FG en entrée, XeFG en sortie et le multiplicateur 4x.
-  En cas d’instabilité, utilisez « Restaurer ».
-• Échec du téléchargement — les deux archives d’origine ci-dessous peuvent
-  aussi être placées, sans les décompresser, à côté de Vodka-RDNA-x4.exe.
-  Le programme refuse une version ou une empreinte différente.
-
-ARCHIVES DES PROJETS D’ORIGINE
-
-OptiScaler   /   10.0.0-pre1   /   ce7aba6e
-https://github.com/optiscaler/OptiScaler-nightly/releases/tag/nightly-20261217
-OptiScaler_v10.0.0-pre1_20261217_ce7aba6e.7z
-SHA-256   05FBBBF55AA8DC65725246DA984630FF318C25083FB79634090ADD4B899975DF
-
-MFG Unlocker   /   1.7.3
-https://github.com/dashdogy/MFG-Unlocker/releases/tag/v1.7.3
-MFGUnlocker-v1.7.3.zip
-SHA-256   004A22747FD00AA0EA906B5D9A6F2F7EF35578631B7F3849DA73CBA811CD1222
-
-DOCUMENTATION
-
-https://github.com/dashdogy/MFG-Unlocker/blob/main/docs/optiscaler.md
-https://github.com/dashdogy/MFG-Unlocker/blob/main/docs/xemfg.md
-https://github.com/optiscaler/OptiScaler/wiki/Manual-Installation
-https://github.com/VGLALALA/vodka-rdna/releases/tag/v1.4.2-pre.3
-
-Compilation Windows dans README.md.
+HORS LIGNE
+Les archives manquantes sont récupérées sur GitHub puis vérifiées.
+Pour éviter le téléchargement, placez ces trois archives à côté de l’EXE.
+Voir DEPENDENCIES.txt pour les liens et empreintes SHA-256.
+Si une archive ou une version diffère, l’installation est interrompue.
